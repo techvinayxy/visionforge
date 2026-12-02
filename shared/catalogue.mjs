@@ -877,7 +877,10 @@ const products = [
     "category": "Gaming PCs",
     "price": 129999,
     "images": [
-      "https://res.cloudinary.com/cm0zg2bc/image/upload/v1790958993/Titan_Gaming_PC.png"
+      "https://res.cloudinary.com/cm0zg2bc/image/upload/v1796218400/u1s0t4877hpzmxagod9p21vpwnlb11865462.jpg",
+      "https://res.cloudinary.com/cm0zg2bc/image/upload/v1796218531/images.jpg",
+      "https://res.cloudinary.com/cm0zg2bc/image/upload/v1796218810/images.jpg",
+      "https://res.cloudinary.com/cm0zg2bc/image/upload/v1796220983/images.jpg"
     ],
     "description": "VISIONFORGE catalogue demo listing. Ryzen 7 class CPU, RTX-class graphics, 32GB DDR5, 1TB NVMe. Final manufacturer, exact model, and component compatibility must be confirmed before production sale.",
     "specifications": {

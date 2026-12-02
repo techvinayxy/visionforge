@@ -4,10 +4,11 @@ import { Link } from "react-router-dom";
 import { useCompare } from "../context/CompareContext.jsx";
 import catalogueProducts from "../data/products.js";
 import "../styles/Compare.css";
+import { getProductPlaceholder } from "../utils/productImage.js";
 
 const catalog = catalogueProducts.map((product) => ({
   ...product,
-  image: product.images?.[0] || product.image || "",
+  image: product.images?.[0] || product.image || getProductPlaceholder(product.category),
 }));
 
 const categories = [...new Set(catalog.map((product) => product.category))];
@@ -262,7 +263,8 @@ export default function Compare() {
                       src={product.image}
                       alt={product.name}
                       onError={(event) => {
-                        event.currentTarget.style.display = "none";
+                        event.currentTarget.onerror = null;
+                        event.currentTarget.src = getProductPlaceholder(product.category);
                       }}
                     />
                   </div>

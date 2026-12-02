@@ -873,7 +873,7 @@ const products = [
   // 30 additional demo listings (IDs 21-50). Verify exact SKUs/specs/images before production.
   {
     "id": 21,
-    "name": "VISIONFORGE Apex Gaming PC",
+    "name": "Lenovo Legion Tower 5 Gen 10 AMD Gaming Desktop",
     "category": "Gaming PCs",
     "price": 129999,
     "images": [
@@ -915,7 +915,7 @@ const products = [
   },
   {
     "id": 22,
-    "name": "VISIONFORGE Nova Gaming PC",
+    "name": "HP OMEN 35L Gaming Desktop GT16-0015in",
     "category": "Gaming PCs",
     "price": 94999,
     "images": [
@@ -957,7 +957,7 @@ const products = [
   },
   {
     "id": 23,
-    "name": "VISIONFORGE Striker Gaming PC",
+    "name": "HP OMEN 45L Gaming Desktop (Intel)",
     "category": "Gaming PCs",
     "price": 159999,
     "images": [
@@ -999,7 +999,7 @@ const products = [
   },
   {
     "id": 24,
-    "name": "VISIONFORGE Core Gaming PC",
+    "name": "HP OMEN 25L Gaming Desktop (Intel)",
     "category": "Gaming PCs",
     "price": 64999,
     "images": [
@@ -1041,7 +1041,7 @@ const products = [
   },
   {
     "id": 25,
-    "name": "VISIONFORGE RTX 4060 8GB Graphics Card",
+    "name": "ASUS Dual GeForce RTX 5060 OC Edition 8GB",
     "category": "Graphics Cards",
     "price": 29999,
     "images": [
@@ -1083,7 +1083,7 @@ const products = [
   },
   {
     "id": 26,
-    "name": "VISIONFORGE RTX 4070 12GB Graphics Card",
+    "name": "Gigabyte GeForce RTX 5060 Ti Gaming OC 8G",
     "category": "Graphics Cards",
     "price": 57999,
     "images": [
@@ -1125,7 +1125,7 @@ const products = [
   },
   {
     "id": 27,
-    "name": "VISIONFORGE Radeon 7600 8GB Graphics Card",
+    "name": "ASRock Radeon RX 9070 XT Challenger 16GB",
     "category": "Graphics Cards",
     "price": 26999,
     "images": [
@@ -1167,7 +1167,7 @@ const products = [
   },
   {
     "id": 28,
-    "name": "VISIONFORGE RTX 4080 16GB Graphics Card",
+    "name": "Gigabyte GeForce RTX 5080 WINDFORCE OC SFF 16G",
     "category": "Graphics Cards",
     "price": 109999,
     "images": [
@@ -1209,7 +1209,7 @@ const products = [
   },
   {
     "id": 29,
-    "name": "VISIONFORGE Ryzen 5 7600 Processor",
+    "name": "AMD Ryzen 5 9600X Desktop Processor",
     "category": "Processors",
     "price": 18999,
     "images": [
@@ -1251,7 +1251,7 @@ const products = [
   },
   {
     "id": 30,
-    "name": "VISIONFORGE Ryzen 7 7700 Processor",
+    "name": "AMD Ryzen 7 9800X3D Desktop Processor",
     "category": "Processors",
     "price": 27999,
     "images": [
@@ -1293,7 +1293,7 @@ const products = [
   },
   {
     "id": 31,
-    "name": "VISIONFORGE Ryzen 9 7900 Processor",
+    "name": "AMD Ryzen 9 9950X Desktop Processor",
     "category": "Processors",
     "price": 38999,
     "images": [
@@ -1335,7 +1335,7 @@ const products = [
   },
   {
     "id": 32,
-    "name": "VISIONFORGE Intel Core i5 Processor",
+    "name": "Intel Core Ultra 7 270K Plus Desktop Processor",
     "category": "Processors",
     "price": 21999,
     "images": [
@@ -1377,7 +1377,7 @@ const products = [
   },
   {
     "id": 33,
-    "name": "VISIONFORGE B650 Wi-Fi Motherboard",
+    "name": "MSI MAG B850 Tomahawk Max WiFi Motherboard",
     "category": "Motherboards",
     "price": 21999,
     "images": [
@@ -1419,7 +1419,7 @@ const products = [
   },
   {
     "id": 34,
-    "name": "VISIONFORGE B760 DDR5 Motherboard",
+    "name": "ASUS TUF Gaming B850-Plus WiFi Motherboard",
     "category": "Motherboards",
     "price": 17999,
     "images": [
@@ -1461,7 +1461,7 @@ const products = [
   },
   {
     "id": 35,
-    "name": "VISIONFORGE X670E Creator Motherboard",
+    "name": "Gigabyte B850 AORUS Elite WiFi7 ICE Motherboard",
     "category": "Motherboards",
     "price": 32999,
     "images": [
@@ -1503,7 +1503,7 @@ const products = [
   },
   {
     "id": 36,
-    "name": "VISIONFORGE B550 Gaming Motherboard",
+    "name": "MSI MAG Z890 Tomahawk WiFi Motherboard",
     "category": "Motherboards",
     "price": 12999,
     "images": [
@@ -1545,7 +1545,7 @@ const products = [
   },
   {
     "id": 37,
-    "name": "VISIONFORGE 16GB DDR5 5600 RAM",
+    "name": "Kingston FURY Beast 16GB DDR5 Desktop RAM",
     "category": "RAM",
     "price": 4299,
     "images": [
@@ -1587,7 +1587,7 @@ const products = [
   },
   {
     "id": 38,
-    "name": "VISIONFORGE 32GB DDR5 6000 RAM",
+    "name": "Kingston FURY Beast 32GB DDR5-6000 CL30 RAM",
     "category": "RAM",
     "price": 8499,
     "images": [
@@ -1629,7 +1629,7 @@ const products = [
   },
   {
     "id": 39,
-    "name": "VISIONFORGE 64GB DDR5 Creator RAM",
+    "name": "Corsair Vengeance 64GB DDR5 Desktop Memory Kit",
     "category": "RAM",
     "price": 16999,
     "images": [
@@ -1671,7 +1671,7 @@ const products = [
   },
   {
     "id": 40,
-    "name": "VISIONFORGE 32GB DDR4 Gaming RAM",
+    "name": "G.Skill Ripjaws S5 32GB DDR5-5600 Desktop RAM",
     "category": "RAM",
     "price": 5999,
     "images": [
@@ -1713,7 +1713,7 @@ const products = [
   },
   {
     "id": 41,
-    "name": "VISIONFORGE 500GB NVMe SSD",
+    "name": "Crucial T500 1TB PCIe Gen4 NVMe SSD",
     "category": "Storage",
     "price": 3499,
     "images": [
@@ -1755,7 +1755,7 @@ const products = [
   },
   {
     "id": 42,
-    "name": "VISIONFORGE 1TB Gen4 NVMe SSD",
+    "name": "Samsung 990 PRO 1TB NVMe SSD",
     "category": "Storage",
     "price": 6999,
     "images": [
@@ -1797,7 +1797,7 @@ const products = [
   },
   {
     "id": 43,
-    "name": "VISIONFORGE 2TB Gen4 NVMe SSD",
+    "name": "WD_BLACK SN850X 2TB NVMe SSD",
     "category": "Storage",
     "price": 11999,
     "images": [
@@ -1839,7 +1839,7 @@ const products = [
   },
   {
     "id": 44,
-    "name": "VISIONFORGE 4TB NVMe SSD",
+    "name": "Kingston FURY Renegade 2TB NVMe SSD",
     "category": "Storage",
     "price": 25999,
     "images": [
@@ -1881,7 +1881,7 @@ const products = [
   },
   {
     "id": 45,
-    "name": "VISIONFORGE 15.6-inch Gaming Laptop",
+    "name": "Lenovo Legion 5 Pro 16IRX10 83NN0046IN Gaming Laptop",
     "category": "Laptops",
     "price": 69999,
     "images": [
@@ -1923,7 +1923,7 @@ const products = [
   },
   {
     "id": 46,
-    "name": "VISIONFORGE 16-inch Creator Laptop",
+    "name": "HP OMEN 16-am0238TX Gaming Laptop",
     "category": "Laptops",
     "price": 89999,
     "images": [
@@ -1965,7 +1965,7 @@ const products = [
   },
   {
     "id": 47,
-    "name": "VISIONFORGE 14-inch Performance Laptop",
+    "name": "Lenovo LOQ 15AHP10 83JG00GXIN Gaming Laptop",
     "category": "Laptops",
     "price": 74999,
     "images": [
@@ -2007,7 +2007,7 @@ const products = [
   },
   {
     "id": 48,
-    "name": "VISIONFORGE Pulse 5G Smartphone",
+    "name": "OnePlus 15 12GB+256GB",
     "category": "Mobiles",
     "price": 24999,
     "images": [
@@ -2049,7 +2049,7 @@ const products = [
   },
   {
     "id": 49,
-    "name": "VISIONFORGE Edge 5G Smartphone",
+    "name": "Samsung Galaxy S26 Ultra 256GB",
     "category": "Mobiles",
     "price": 32999,
     "images": [
@@ -2091,7 +2091,7 @@ const products = [
   },
   {
     "id": 50,
-    "name": "VISIONFORGE Ultra 5G Smartphone",
+    "name": "realme GT 8 Pro 16GB+512GB",
     "category": "Mobiles",
     "price": 42999,
     "images": [

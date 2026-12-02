@@ -4,6 +4,7 @@ import { Link, useParams } from "react-router-dom";
 import { useInventory } from "../context/InventoryContext.jsx";
 import { useCart } from "../context/CartContext";
 import { useWishlist } from "../context/WishlistContext.jsx";
+import { getProductPlaceholder } from "../utils/productImage.js";
 
 function ProductDetails() {
   const { id } = useParams();
@@ -58,7 +59,7 @@ function ProductDetails() {
     ? product.images
     : product.image
       ? [product.image]
-      : [];
+      : [getProductPlaceholder(product.category)];
 
   const changeImage = (direction) => {
     setSelectedImage(
@@ -126,6 +127,10 @@ function ProductDetails() {
                   <img
                     src={image}
                     alt={`${product.name} ${index + 1}`}
+                    onError={(event) => {
+                      event.currentTarget.onerror = null;
+                      event.currentTarget.src = getProductPlaceholder(product.category);
+                    }}
                   />
                 </button>
               ))}
@@ -147,6 +152,10 @@ function ProductDetails() {
                 <img
                   src={images[selectedImage]}
                   alt={`${product.name} - Image ${selectedImage + 1}`}
+                  onError={(event) => {
+                    event.currentTarget.onerror = null;
+                    event.currentTarget.src = getProductPlaceholder(product.category);
+                  }}
                 />
               )}
 

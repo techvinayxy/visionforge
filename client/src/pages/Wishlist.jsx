@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { useWishlist } from "../context/WishlistContext.jsx";
 import { useCart } from "../context/CartContext.jsx";
 import { useInventory } from "../context/InventoryContext.jsx";
+import { getProductPlaceholder } from "../utils/productImage.js";
 
 function Wishlist() {
   const { items, removeFromWishlist } = useWishlist();
@@ -33,7 +34,14 @@ function Wishlist() {
             return (
             <article className="wishlist-card" key={product.id}>
               <Link to={`/products/${product.id}`} className="wishlist-card-image">
-                <img src={product.image || product.images?.[0] || ""} alt={product.name} />
+                <img
+                  src={product.images?.[0] || product.image || getProductPlaceholder(product.category)}
+                  alt={product.name}
+                  onError={(event) => {
+                    event.currentTarget.onerror = null;
+                    event.currentTarget.src = getProductPlaceholder(product.category);
+                  }}
+                />
               </Link>
               <div className="wishlist-card-info">
                 <span>{product.category || "Technology"}</span>

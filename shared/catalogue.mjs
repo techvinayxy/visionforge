@@ -869,6 +869,1268 @@ const products = [
       location: "Mumbai, Maharashtra",
     },
   },
+
+  // 30 additional demo listings (IDs 21-50). Verify exact SKUs/specs/images before production.
+  {
+    "id": 21,
+    "name": "VISIONFORGE Apex Gaming PC",
+    "category": "Gaming PCs",
+    "price": 129999,
+    "images": [
+      "https://res.cloudinary.com/cm0zg2bc/image/upload/v1790958993/Titan_Gaming_PC.png"
+    ],
+    "description": "VISIONFORGE catalogue demo listing. Ryzen 7 class CPU, RTX-class graphics, 32GB DDR5, 1TB NVMe. Final manufacturer, exact model, and component compatibility must be confirmed before production sale.",
+    "specifications": {
+      "configuration": "Ryzen 7 class CPU, RTX-class graphics, 32GB DDR5, 1TB NVMe",
+      "category": "Gaming PCs",
+      "usage": "Gaming, productivity and everyday computing",
+      "note": "Demo catalogue specification; confirm exact retail model before sale."
+    },
+    "features": [
+      "Category-specific configuration",
+      "Compatibility details to be confirmed",
+      "VISIONFORGE catalogue listing"
+    ],
+    "whatsInTheBox": [
+      "Product",
+      "Quick Start Guide"
+    ],
+    "rating": 4.4,
+    "reviews": 0,
+    "stock": 0,
+    "sku": "VF-PC-021",
+    "warranty": "1 Year (demo placeholder)",
+    "returnPolicy": "7 Days Replacement (demo placeholder)",
+    "delivery": {
+      "freeDelivery": true,
+      "codAvailable": false,
+      "estimatedDays": "3-5 Business Days"
+    },
+    "seller": {
+      "name": "VISIONFORGE Official",
+      "verified": true,
+      "rating": 4.8,
+      "location": "Mumbai, Maharashtra"
+    }
+  },
+  {
+    "id": 22,
+    "name": "VISIONFORGE Nova Gaming PC",
+    "category": "Gaming PCs",
+    "price": 94999,
+    "images": [
+      "https://res.cloudinary.com/cm0zg2bc/image/upload/v1790958993/Titan_Gaming_PC.png"
+    ],
+    "description": "VISIONFORGE catalogue demo listing. Ryzen 5 class CPU, RTX-class graphics, 16GB DDR5, 1TB NVMe. Final manufacturer, exact model, and component compatibility must be confirmed before production sale.",
+    "specifications": {
+      "configuration": "Ryzen 5 class CPU, RTX-class graphics, 16GB DDR5, 1TB NVMe",
+      "category": "Gaming PCs",
+      "usage": "Gaming, productivity and everyday computing",
+      "note": "Demo catalogue specification; confirm exact retail model before sale."
+    },
+    "features": [
+      "Category-specific configuration",
+      "Compatibility details to be confirmed",
+      "VISIONFORGE catalogue listing"
+    ],
+    "whatsInTheBox": [
+      "Product",
+      "Quick Start Guide"
+    ],
+    "rating": 4.4,
+    "reviews": 0,
+    "stock": 0,
+    "sku": "VF-PC-022",
+    "warranty": "1 Year (demo placeholder)",
+    "returnPolicy": "7 Days Replacement (demo placeholder)",
+    "delivery": {
+      "freeDelivery": true,
+      "codAvailable": false,
+      "estimatedDays": "3-5 Business Days"
+    },
+    "seller": {
+      "name": "VISIONFORGE Official",
+      "verified": true,
+      "rating": 4.8,
+      "location": "Mumbai, Maharashtra"
+    }
+  },
+  {
+    "id": 23,
+    "name": "VISIONFORGE Striker Gaming PC",
+    "category": "Gaming PCs",
+    "price": 159999,
+    "images": [
+      "https://res.cloudinary.com/cm0zg2bc/image/upload/v1790958993/Titan_Gaming_PC.png"
+    ],
+    "description": "VISIONFORGE catalogue demo listing. Ryzen 9 class CPU, high-end RTX-class graphics, 32GB DDR5, 2TB NVMe. Final manufacturer, exact model, and component compatibility must be confirmed before production sale.",
+    "specifications": {
+      "configuration": "Ryzen 9 class CPU, high-end RTX-class graphics, 32GB DDR5, 2TB NVMe",
+      "category": "Gaming PCs",
+      "usage": "Gaming, productivity and everyday computing",
+      "note": "Demo catalogue specification; confirm exact retail model before sale."
+    },
+    "features": [
+      "Category-specific configuration",
+      "Compatibility details to be confirmed",
+      "VISIONFORGE catalogue listing"
+    ],
+    "whatsInTheBox": [
+      "Product",
+      "Quick Start Guide"
+    ],
+    "rating": 4.4,
+    "reviews": 0,
+    "stock": 0,
+    "sku": "VF-PC-023",
+    "warranty": "1 Year (demo placeholder)",
+    "returnPolicy": "7 Days Replacement (demo placeholder)",
+    "delivery": {
+      "freeDelivery": true,
+      "codAvailable": false,
+      "estimatedDays": "3-5 Business Days"
+    },
+    "seller": {
+      "name": "VISIONFORGE Official",
+      "verified": true,
+      "rating": 4.8,
+      "location": "Mumbai, Maharashtra"
+    }
+  },
+  {
+    "id": 24,
+    "name": "VISIONFORGE Core Gaming PC",
+    "category": "Gaming PCs",
+    "price": 64999,
+    "images": [
+      "https://res.cloudinary.com/cm0zg2bc/image/upload/v1790958993/Titan_Gaming_PC.png"
+    ],
+    "description": "VISIONFORGE catalogue demo listing. Ryzen 5 class CPU, entry RTX-class graphics, 16GB DDR4, 512GB SSD. Final manufacturer, exact model, and component compatibility must be confirmed before production sale.",
+    "specifications": {
+      "configuration": "Ryzen 5 class CPU, entry RTX-class graphics, 16GB DDR4, 512GB SSD",
+      "category": "Gaming PCs",
+      "usage": "Gaming, productivity and everyday computing",
+      "note": "Demo catalogue specification; confirm exact retail model before sale."
+    },
+    "features": [
+      "Category-specific configuration",
+      "Compatibility details to be confirmed",
+      "VISIONFORGE catalogue listing"
+    ],
+    "whatsInTheBox": [
+      "Product",
+      "Quick Start Guide"
+    ],
+    "rating": 4.4,
+    "reviews": 0,
+    "stock": 0,
+    "sku": "VF-PC-024",
+    "warranty": "1 Year (demo placeholder)",
+    "returnPolicy": "7 Days Replacement (demo placeholder)",
+    "delivery": {
+      "freeDelivery": true,
+      "codAvailable": false,
+      "estimatedDays": "3-5 Business Days"
+    },
+    "seller": {
+      "name": "VISIONFORGE Official",
+      "verified": true,
+      "rating": 4.8,
+      "location": "Mumbai, Maharashtra"
+    }
+  },
+  {
+    "id": 25,
+    "name": "VISIONFORGE RTX 4060 8GB Graphics Card",
+    "category": "Graphics Cards",
+    "price": 29999,
+    "images": [
+      "https://res.cloudinary.com/cm0zg2bc/image/upload/v1791011087/RTX_Gaming_Graphics_Card.jpg"
+    ],
+    "description": "VISIONFORGE catalogue demo listing. NVIDIA GeForce RTX 4060-class GPU, 8GB GDDR6, dual-fan cooling. Final manufacturer, exact model, and component compatibility must be confirmed before production sale.",
+    "specifications": {
+      "configuration": "NVIDIA GeForce RTX 4060-class GPU, 8GB GDDR6, dual-fan cooling",
+      "category": "Graphics Cards",
+      "usage": "Gaming, productivity and everyday computing",
+      "note": "Demo catalogue specification; confirm exact retail model before sale."
+    },
+    "features": [
+      "Category-specific configuration",
+      "Compatibility details to be confirmed",
+      "VISIONFORGE catalogue listing"
+    ],
+    "whatsInTheBox": [
+      "Product",
+      "Quick Start Guide"
+    ],
+    "rating": 4.4,
+    "reviews": 0,
+    "stock": 0,
+    "sku": "VF-GPU-025",
+    "warranty": "1 Year (demo placeholder)",
+    "returnPolicy": "7 Days Replacement (demo placeholder)",
+    "delivery": {
+      "freeDelivery": true,
+      "codAvailable": false,
+      "estimatedDays": "3-5 Business Days"
+    },
+    "seller": {
+      "name": "VISIONFORGE Official",
+      "verified": true,
+      "rating": 4.8,
+      "location": "Mumbai, Maharashtra"
+    }
+  },
+  {
+    "id": 26,
+    "name": "VISIONFORGE RTX 4070 12GB Graphics Card",
+    "category": "Graphics Cards",
+    "price": 57999,
+    "images": [
+      "https://res.cloudinary.com/cm0zg2bc/image/upload/v1791011087/RTX_Gaming_Graphics_Card.jpg"
+    ],
+    "description": "VISIONFORGE catalogue demo listing. NVIDIA GeForce RTX 4070-class GPU, 12GB GDDR6X, triple-fan cooling. Final manufacturer, exact model, and component compatibility must be confirmed before production sale.",
+    "specifications": {
+      "configuration": "NVIDIA GeForce RTX 4070-class GPU, 12GB GDDR6X, triple-fan cooling",
+      "category": "Graphics Cards",
+      "usage": "Gaming, productivity and everyday computing",
+      "note": "Demo catalogue specification; confirm exact retail model before sale."
+    },
+    "features": [
+      "Category-specific configuration",
+      "Compatibility details to be confirmed",
+      "VISIONFORGE catalogue listing"
+    ],
+    "whatsInTheBox": [
+      "Product",
+      "Quick Start Guide"
+    ],
+    "rating": 4.4,
+    "reviews": 0,
+    "stock": 0,
+    "sku": "VF-GPU-026",
+    "warranty": "1 Year (demo placeholder)",
+    "returnPolicy": "7 Days Replacement (demo placeholder)",
+    "delivery": {
+      "freeDelivery": true,
+      "codAvailable": false,
+      "estimatedDays": "3-5 Business Days"
+    },
+    "seller": {
+      "name": "VISIONFORGE Official",
+      "verified": true,
+      "rating": 4.8,
+      "location": "Mumbai, Maharashtra"
+    }
+  },
+  {
+    "id": 27,
+    "name": "VISIONFORGE Radeon 7600 8GB Graphics Card",
+    "category": "Graphics Cards",
+    "price": 26999,
+    "images": [
+      "https://res.cloudinary.com/cm0zg2bc/image/upload/v1791011087/RTX_Gaming_Graphics_Card.jpg"
+    ],
+    "description": "VISIONFORGE catalogue demo listing. AMD Radeon RX 7600-class GPU, 8GB GDDR6, dual-fan cooling. Final manufacturer, exact model, and component compatibility must be confirmed before production sale.",
+    "specifications": {
+      "configuration": "AMD Radeon RX 7600-class GPU, 8GB GDDR6, dual-fan cooling",
+      "category": "Graphics Cards",
+      "usage": "Gaming, productivity and everyday computing",
+      "note": "Demo catalogue specification; confirm exact retail model before sale."
+    },
+    "features": [
+      "Category-specific configuration",
+      "Compatibility details to be confirmed",
+      "VISIONFORGE catalogue listing"
+    ],
+    "whatsInTheBox": [
+      "Product",
+      "Quick Start Guide"
+    ],
+    "rating": 4.4,
+    "reviews": 0,
+    "stock": 0,
+    "sku": "VF-GPU-027",
+    "warranty": "1 Year (demo placeholder)",
+    "returnPolicy": "7 Days Replacement (demo placeholder)",
+    "delivery": {
+      "freeDelivery": true,
+      "codAvailable": false,
+      "estimatedDays": "3-5 Business Days"
+    },
+    "seller": {
+      "name": "VISIONFORGE Official",
+      "verified": true,
+      "rating": 4.8,
+      "location": "Mumbai, Maharashtra"
+    }
+  },
+  {
+    "id": 28,
+    "name": "VISIONFORGE RTX 4080 16GB Graphics Card",
+    "category": "Graphics Cards",
+    "price": 109999,
+    "images": [
+      "https://res.cloudinary.com/cm0zg2bc/image/upload/v1791011087/RTX_Gaming_Graphics_Card.jpg"
+    ],
+    "description": "VISIONFORGE catalogue demo listing. NVIDIA GeForce RTX 4080-class GPU, 16GB GDDR6X, triple-fan cooling. Final manufacturer, exact model, and component compatibility must be confirmed before production sale.",
+    "specifications": {
+      "configuration": "NVIDIA GeForce RTX 4080-class GPU, 16GB GDDR6X, triple-fan cooling",
+      "category": "Graphics Cards",
+      "usage": "Gaming, productivity and everyday computing",
+      "note": "Demo catalogue specification; confirm exact retail model before sale."
+    },
+    "features": [
+      "Category-specific configuration",
+      "Compatibility details to be confirmed",
+      "VISIONFORGE catalogue listing"
+    ],
+    "whatsInTheBox": [
+      "Product",
+      "Quick Start Guide"
+    ],
+    "rating": 4.4,
+    "reviews": 0,
+    "stock": 0,
+    "sku": "VF-GPU-028",
+    "warranty": "1 Year (demo placeholder)",
+    "returnPolicy": "7 Days Replacement (demo placeholder)",
+    "delivery": {
+      "freeDelivery": true,
+      "codAvailable": false,
+      "estimatedDays": "3-5 Business Days"
+    },
+    "seller": {
+      "name": "VISIONFORGE Official",
+      "verified": true,
+      "rating": 4.8,
+      "location": "Mumbai, Maharashtra"
+    }
+  },
+  {
+    "id": 29,
+    "name": "VISIONFORGE Ryzen 5 7600 Processor",
+    "category": "Processors",
+    "price": 18999,
+    "images": [
+      "https://res.cloudinary.com/cm0zg2bc/image/upload/v1791011857/Performance_Gaming_Processor.jpg"
+    ],
+    "description": "VISIONFORGE catalogue demo listing. AMD Ryzen 5 7600-class, 6 cores, 12 threads, AM5 socket. Final manufacturer, exact model, and component compatibility must be confirmed before production sale.",
+    "specifications": {
+      "configuration": "AMD Ryzen 5 7600-class, 6 cores, 12 threads, AM5 socket",
+      "category": "Processors",
+      "usage": "Gaming, productivity and everyday computing",
+      "note": "Demo catalogue specification; confirm exact retail model before sale."
+    },
+    "features": [
+      "Category-specific configuration",
+      "Compatibility details to be confirmed",
+      "VISIONFORGE catalogue listing"
+    ],
+    "whatsInTheBox": [
+      "Product",
+      "Quick Start Guide"
+    ],
+    "rating": 4.4,
+    "reviews": 0,
+    "stock": 0,
+    "sku": "VF-CPU-029",
+    "warranty": "1 Year (demo placeholder)",
+    "returnPolicy": "7 Days Replacement (demo placeholder)",
+    "delivery": {
+      "freeDelivery": true,
+      "codAvailable": false,
+      "estimatedDays": "3-5 Business Days"
+    },
+    "seller": {
+      "name": "VISIONFORGE Official",
+      "verified": true,
+      "rating": 4.8,
+      "location": "Mumbai, Maharashtra"
+    }
+  },
+  {
+    "id": 30,
+    "name": "VISIONFORGE Ryzen 7 7700 Processor",
+    "category": "Processors",
+    "price": 27999,
+    "images": [
+      "https://res.cloudinary.com/cm0zg2bc/image/upload/v1791011857/Performance_Gaming_Processor.jpg"
+    ],
+    "description": "VISIONFORGE catalogue demo listing. AMD Ryzen 7 7700-class, 8 cores, 16 threads, AM5 socket. Final manufacturer, exact model, and component compatibility must be confirmed before production sale.",
+    "specifications": {
+      "configuration": "AMD Ryzen 7 7700-class, 8 cores, 16 threads, AM5 socket",
+      "category": "Processors",
+      "usage": "Gaming, productivity and everyday computing",
+      "note": "Demo catalogue specification; confirm exact retail model before sale."
+    },
+    "features": [
+      "Category-specific configuration",
+      "Compatibility details to be confirmed",
+      "VISIONFORGE catalogue listing"
+    ],
+    "whatsInTheBox": [
+      "Product",
+      "Quick Start Guide"
+    ],
+    "rating": 4.4,
+    "reviews": 0,
+    "stock": 0,
+    "sku": "VF-CPU-030",
+    "warranty": "1 Year (demo placeholder)",
+    "returnPolicy": "7 Days Replacement (demo placeholder)",
+    "delivery": {
+      "freeDelivery": true,
+      "codAvailable": false,
+      "estimatedDays": "3-5 Business Days"
+    },
+    "seller": {
+      "name": "VISIONFORGE Official",
+      "verified": true,
+      "rating": 4.8,
+      "location": "Mumbai, Maharashtra"
+    }
+  },
+  {
+    "id": 31,
+    "name": "VISIONFORGE Ryzen 9 7900 Processor",
+    "category": "Processors",
+    "price": 38999,
+    "images": [
+      "https://res.cloudinary.com/cm0zg2bc/image/upload/v1791011857/Performance_Gaming_Processor.jpg"
+    ],
+    "description": "VISIONFORGE catalogue demo listing. AMD Ryzen 9 7900-class, 12 cores, 24 threads, AM5 socket. Final manufacturer, exact model, and component compatibility must be confirmed before production sale.",
+    "specifications": {
+      "configuration": "AMD Ryzen 9 7900-class, 12 cores, 24 threads, AM5 socket",
+      "category": "Processors",
+      "usage": "Gaming, productivity and everyday computing",
+      "note": "Demo catalogue specification; confirm exact retail model before sale."
+    },
+    "features": [
+      "Category-specific configuration",
+      "Compatibility details to be confirmed",
+      "VISIONFORGE catalogue listing"
+    ],
+    "whatsInTheBox": [
+      "Product",
+      "Quick Start Guide"
+    ],
+    "rating": 4.4,
+    "reviews": 0,
+    "stock": 0,
+    "sku": "VF-CPU-031",
+    "warranty": "1 Year (demo placeholder)",
+    "returnPolicy": "7 Days Replacement (demo placeholder)",
+    "delivery": {
+      "freeDelivery": true,
+      "codAvailable": false,
+      "estimatedDays": "3-5 Business Days"
+    },
+    "seller": {
+      "name": "VISIONFORGE Official",
+      "verified": true,
+      "rating": 4.8,
+      "location": "Mumbai, Maharashtra"
+    }
+  },
+  {
+    "id": 32,
+    "name": "VISIONFORGE Intel Core i5 Processor",
+    "category": "Processors",
+    "price": 21999,
+    "images": [
+      "https://res.cloudinary.com/cm0zg2bc/image/upload/v1791011857/Performance_Gaming_Processor.jpg"
+    ],
+    "description": "VISIONFORGE catalogue demo listing. Intel Core i5-class desktop CPU, 14-core class, LGA1700 socket. Final manufacturer, exact model, and component compatibility must be confirmed before production sale.",
+    "specifications": {
+      "configuration": "Intel Core i5-class desktop CPU, 14-core class, LGA1700 socket",
+      "category": "Processors",
+      "usage": "Gaming, productivity and everyday computing",
+      "note": "Demo catalogue specification; confirm exact retail model before sale."
+    },
+    "features": [
+      "Category-specific configuration",
+      "Compatibility details to be confirmed",
+      "VISIONFORGE catalogue listing"
+    ],
+    "whatsInTheBox": [
+      "Product",
+      "Quick Start Guide"
+    ],
+    "rating": 4.4,
+    "reviews": 0,
+    "stock": 0,
+    "sku": "VF-CPU-032",
+    "warranty": "1 Year (demo placeholder)",
+    "returnPolicy": "7 Days Replacement (demo placeholder)",
+    "delivery": {
+      "freeDelivery": true,
+      "codAvailable": false,
+      "estimatedDays": "3-5 Business Days"
+    },
+    "seller": {
+      "name": "VISIONFORGE Official",
+      "verified": true,
+      "rating": 4.8,
+      "location": "Mumbai, Maharashtra"
+    }
+  },
+  {
+    "id": 33,
+    "name": "VISIONFORGE B650 Wi-Fi Motherboard",
+    "category": "Motherboards",
+    "price": 21999,
+    "images": [
+      "/products/motherboard-1.jpg"
+    ],
+    "description": "VISIONFORGE catalogue demo listing. AMD AM5 platform, DDR5, Wi-Fi, PCIe expansion, M.2 NVMe. Final manufacturer, exact model, and component compatibility must be confirmed before production sale.",
+    "specifications": {
+      "configuration": "AMD AM5 platform, DDR5, Wi-Fi, PCIe expansion, M.2 NVMe",
+      "category": "Motherboards",
+      "usage": "Gaming, productivity and everyday computing",
+      "note": "Demo catalogue specification; confirm exact retail model before sale."
+    },
+    "features": [
+      "Category-specific configuration",
+      "Compatibility details to be confirmed",
+      "VISIONFORGE catalogue listing"
+    ],
+    "whatsInTheBox": [
+      "Product",
+      "Quick Start Guide"
+    ],
+    "rating": 4.4,
+    "reviews": 0,
+    "stock": 0,
+    "sku": "VF-MB-033",
+    "warranty": "1 Year (demo placeholder)",
+    "returnPolicy": "7 Days Replacement (demo placeholder)",
+    "delivery": {
+      "freeDelivery": true,
+      "codAvailable": false,
+      "estimatedDays": "3-5 Business Days"
+    },
+    "seller": {
+      "name": "VISIONFORGE Official",
+      "verified": true,
+      "rating": 4.8,
+      "location": "Mumbai, Maharashtra"
+    }
+  },
+  {
+    "id": 34,
+    "name": "VISIONFORGE B760 DDR5 Motherboard",
+    "category": "Motherboards",
+    "price": 17999,
+    "images": [
+      "/products/motherboard-1.jpg"
+    ],
+    "description": "VISIONFORGE catalogue demo listing. Intel LGA1700 platform, DDR5, PCIe expansion, M.2 NVMe. Final manufacturer, exact model, and component compatibility must be confirmed before production sale.",
+    "specifications": {
+      "configuration": "Intel LGA1700 platform, DDR5, PCIe expansion, M.2 NVMe",
+      "category": "Motherboards",
+      "usage": "Gaming, productivity and everyday computing",
+      "note": "Demo catalogue specification; confirm exact retail model before sale."
+    },
+    "features": [
+      "Category-specific configuration",
+      "Compatibility details to be confirmed",
+      "VISIONFORGE catalogue listing"
+    ],
+    "whatsInTheBox": [
+      "Product",
+      "Quick Start Guide"
+    ],
+    "rating": 4.4,
+    "reviews": 0,
+    "stock": 0,
+    "sku": "VF-MB-034",
+    "warranty": "1 Year (demo placeholder)",
+    "returnPolicy": "7 Days Replacement (demo placeholder)",
+    "delivery": {
+      "freeDelivery": true,
+      "codAvailable": false,
+      "estimatedDays": "3-5 Business Days"
+    },
+    "seller": {
+      "name": "VISIONFORGE Official",
+      "verified": true,
+      "rating": 4.8,
+      "location": "Mumbai, Maharashtra"
+    }
+  },
+  {
+    "id": 35,
+    "name": "VISIONFORGE X670E Creator Motherboard",
+    "category": "Motherboards",
+    "price": 32999,
+    "images": [
+      "/products/motherboard-1.jpg"
+    ],
+    "description": "VISIONFORGE catalogue demo listing. AMD AM5 platform, DDR5, multiple M.2 slots, high-speed expansion. Final manufacturer, exact model, and component compatibility must be confirmed before production sale.",
+    "specifications": {
+      "configuration": "AMD AM5 platform, DDR5, multiple M.2 slots, high-speed expansion",
+      "category": "Motherboards",
+      "usage": "Gaming, productivity and everyday computing",
+      "note": "Demo catalogue specification; confirm exact retail model before sale."
+    },
+    "features": [
+      "Category-specific configuration",
+      "Compatibility details to be confirmed",
+      "VISIONFORGE catalogue listing"
+    ],
+    "whatsInTheBox": [
+      "Product",
+      "Quick Start Guide"
+    ],
+    "rating": 4.4,
+    "reviews": 0,
+    "stock": 0,
+    "sku": "VF-MB-035",
+    "warranty": "1 Year (demo placeholder)",
+    "returnPolicy": "7 Days Replacement (demo placeholder)",
+    "delivery": {
+      "freeDelivery": true,
+      "codAvailable": false,
+      "estimatedDays": "3-5 Business Days"
+    },
+    "seller": {
+      "name": "VISIONFORGE Official",
+      "verified": true,
+      "rating": 4.8,
+      "location": "Mumbai, Maharashtra"
+    }
+  },
+  {
+    "id": 36,
+    "name": "VISIONFORGE B550 Gaming Motherboard",
+    "category": "Motherboards",
+    "price": 12999,
+    "images": [
+      "/products/motherboard-1.jpg"
+    ],
+    "description": "VISIONFORGE catalogue demo listing. AMD AM4 platform, DDR4, PCIe expansion, M.2 NVMe. Final manufacturer, exact model, and component compatibility must be confirmed before production sale.",
+    "specifications": {
+      "configuration": "AMD AM4 platform, DDR4, PCIe expansion, M.2 NVMe",
+      "category": "Motherboards",
+      "usage": "Gaming, productivity and everyday computing",
+      "note": "Demo catalogue specification; confirm exact retail model before sale."
+    },
+    "features": [
+      "Category-specific configuration",
+      "Compatibility details to be confirmed",
+      "VISIONFORGE catalogue listing"
+    ],
+    "whatsInTheBox": [
+      "Product",
+      "Quick Start Guide"
+    ],
+    "rating": 4.4,
+    "reviews": 0,
+    "stock": 0,
+    "sku": "VF-MB-036",
+    "warranty": "1 Year (demo placeholder)",
+    "returnPolicy": "7 Days Replacement (demo placeholder)",
+    "delivery": {
+      "freeDelivery": true,
+      "codAvailable": false,
+      "estimatedDays": "3-5 Business Days"
+    },
+    "seller": {
+      "name": "VISIONFORGE Official",
+      "verified": true,
+      "rating": 4.8,
+      "location": "Mumbai, Maharashtra"
+    }
+  },
+  {
+    "id": 37,
+    "name": "VISIONFORGE 16GB DDR5 5600 RAM",
+    "category": "RAM",
+    "price": 4299,
+    "images": [
+      "/products/ram-1.jpg"
+    ],
+    "description": "VISIONFORGE catalogue demo listing. 16GB DDR5 desktop memory, 5600 MT/s class, compatible DIMM kit. Final manufacturer, exact model, and component compatibility must be confirmed before production sale.",
+    "specifications": {
+      "configuration": "16GB DDR5 desktop memory, 5600 MT/s class, compatible DIMM kit",
+      "category": "RAM",
+      "usage": "Gaming, productivity and everyday computing",
+      "note": "Demo catalogue specification; confirm exact retail model before sale."
+    },
+    "features": [
+      "Category-specific configuration",
+      "Compatibility details to be confirmed",
+      "VISIONFORGE catalogue listing"
+    ],
+    "whatsInTheBox": [
+      "Product",
+      "Quick Start Guide"
+    ],
+    "rating": 4.4,
+    "reviews": 0,
+    "stock": 0,
+    "sku": "VF-RAM-037",
+    "warranty": "1 Year (demo placeholder)",
+    "returnPolicy": "7 Days Replacement (demo placeholder)",
+    "delivery": {
+      "freeDelivery": true,
+      "codAvailable": false,
+      "estimatedDays": "3-5 Business Days"
+    },
+    "seller": {
+      "name": "VISIONFORGE Official",
+      "verified": true,
+      "rating": 4.8,
+      "location": "Mumbai, Maharashtra"
+    }
+  },
+  {
+    "id": 38,
+    "name": "VISIONFORGE 32GB DDR5 6000 RAM",
+    "category": "RAM",
+    "price": 8499,
+    "images": [
+      "/products/ram-1.jpg"
+    ],
+    "description": "VISIONFORGE catalogue demo listing. 32GB DDR5 desktop memory, 6000 MT/s class, compatible DIMM kit. Final manufacturer, exact model, and component compatibility must be confirmed before production sale.",
+    "specifications": {
+      "configuration": "32GB DDR5 desktop memory, 6000 MT/s class, compatible DIMM kit",
+      "category": "RAM",
+      "usage": "Gaming, productivity and everyday computing",
+      "note": "Demo catalogue specification; confirm exact retail model before sale."
+    },
+    "features": [
+      "Category-specific configuration",
+      "Compatibility details to be confirmed",
+      "VISIONFORGE catalogue listing"
+    ],
+    "whatsInTheBox": [
+      "Product",
+      "Quick Start Guide"
+    ],
+    "rating": 4.4,
+    "reviews": 0,
+    "stock": 0,
+    "sku": "VF-RAM-038",
+    "warranty": "1 Year (demo placeholder)",
+    "returnPolicy": "7 Days Replacement (demo placeholder)",
+    "delivery": {
+      "freeDelivery": true,
+      "codAvailable": false,
+      "estimatedDays": "3-5 Business Days"
+    },
+    "seller": {
+      "name": "VISIONFORGE Official",
+      "verified": true,
+      "rating": 4.8,
+      "location": "Mumbai, Maharashtra"
+    }
+  },
+  {
+    "id": 39,
+    "name": "VISIONFORGE 64GB DDR5 Creator RAM",
+    "category": "RAM",
+    "price": 16999,
+    "images": [
+      "/products/ram-1.jpg"
+    ],
+    "description": "VISIONFORGE catalogue demo listing. 64GB DDR5 desktop memory kit for compatible workstations. Final manufacturer, exact model, and component compatibility must be confirmed before production sale.",
+    "specifications": {
+      "configuration": "64GB DDR5 desktop memory kit for compatible workstations",
+      "category": "RAM",
+      "usage": "Gaming, productivity and everyday computing",
+      "note": "Demo catalogue specification; confirm exact retail model before sale."
+    },
+    "features": [
+      "Category-specific configuration",
+      "Compatibility details to be confirmed",
+      "VISIONFORGE catalogue listing"
+    ],
+    "whatsInTheBox": [
+      "Product",
+      "Quick Start Guide"
+    ],
+    "rating": 4.4,
+    "reviews": 0,
+    "stock": 0,
+    "sku": "VF-RAM-039",
+    "warranty": "1 Year (demo placeholder)",
+    "returnPolicy": "7 Days Replacement (demo placeholder)",
+    "delivery": {
+      "freeDelivery": true,
+      "codAvailable": false,
+      "estimatedDays": "3-5 Business Days"
+    },
+    "seller": {
+      "name": "VISIONFORGE Official",
+      "verified": true,
+      "rating": 4.8,
+      "location": "Mumbai, Maharashtra"
+    }
+  },
+  {
+    "id": 40,
+    "name": "VISIONFORGE 32GB DDR4 Gaming RAM",
+    "category": "RAM",
+    "price": 5999,
+    "images": [
+      "/products/ram-1.jpg"
+    ],
+    "description": "VISIONFORGE catalogue demo listing. 32GB DDR4 desktop memory kit for compatible systems. Final manufacturer, exact model, and component compatibility must be confirmed before production sale.",
+    "specifications": {
+      "configuration": "32GB DDR4 desktop memory kit for compatible systems",
+      "category": "RAM",
+      "usage": "Gaming, productivity and everyday computing",
+      "note": "Demo catalogue specification; confirm exact retail model before sale."
+    },
+    "features": [
+      "Category-specific configuration",
+      "Compatibility details to be confirmed",
+      "VISIONFORGE catalogue listing"
+    ],
+    "whatsInTheBox": [
+      "Product",
+      "Quick Start Guide"
+    ],
+    "rating": 4.4,
+    "reviews": 0,
+    "stock": 0,
+    "sku": "VF-RAM-040",
+    "warranty": "1 Year (demo placeholder)",
+    "returnPolicy": "7 Days Replacement (demo placeholder)",
+    "delivery": {
+      "freeDelivery": true,
+      "codAvailable": false,
+      "estimatedDays": "3-5 Business Days"
+    },
+    "seller": {
+      "name": "VISIONFORGE Official",
+      "verified": true,
+      "rating": 4.8,
+      "location": "Mumbai, Maharashtra"
+    }
+  },
+  {
+    "id": 41,
+    "name": "VISIONFORGE 500GB NVMe SSD",
+    "category": "Storage",
+    "price": 3499,
+    "images": [
+      "/products/ssd-1.jpg"
+    ],
+    "description": "VISIONFORGE catalogue demo listing. 500GB M.2 NVMe solid-state drive for compatible desktops and laptops. Final manufacturer, exact model, and component compatibility must be confirmed before production sale.",
+    "specifications": {
+      "configuration": "500GB M.2 NVMe solid-state drive for compatible desktops and laptops",
+      "category": "Storage",
+      "usage": "Gaming, productivity and everyday computing",
+      "note": "Demo catalogue specification; confirm exact retail model before sale."
+    },
+    "features": [
+      "Category-specific configuration",
+      "Compatibility details to be confirmed",
+      "VISIONFORGE catalogue listing"
+    ],
+    "whatsInTheBox": [
+      "Product",
+      "Quick Start Guide"
+    ],
+    "rating": 4.4,
+    "reviews": 0,
+    "stock": 0,
+    "sku": "VF-SSD-041",
+    "warranty": "1 Year (demo placeholder)",
+    "returnPolicy": "7 Days Replacement (demo placeholder)",
+    "delivery": {
+      "freeDelivery": true,
+      "codAvailable": false,
+      "estimatedDays": "3-5 Business Days"
+    },
+    "seller": {
+      "name": "VISIONFORGE Official",
+      "verified": true,
+      "rating": 4.8,
+      "location": "Mumbai, Maharashtra"
+    }
+  },
+  {
+    "id": 42,
+    "name": "VISIONFORGE 1TB Gen4 NVMe SSD",
+    "category": "Storage",
+    "price": 6999,
+    "images": [
+      "/products/ssd-1.jpg"
+    ],
+    "description": "VISIONFORGE catalogue demo listing. 1TB PCIe Gen4 M.2 NVMe solid-state drive. Final manufacturer, exact model, and component compatibility must be confirmed before production sale.",
+    "specifications": {
+      "configuration": "1TB PCIe Gen4 M.2 NVMe solid-state drive",
+      "category": "Storage",
+      "usage": "Gaming, productivity and everyday computing",
+      "note": "Demo catalogue specification; confirm exact retail model before sale."
+    },
+    "features": [
+      "Category-specific configuration",
+      "Compatibility details to be confirmed",
+      "VISIONFORGE catalogue listing"
+    ],
+    "whatsInTheBox": [
+      "Product",
+      "Quick Start Guide"
+    ],
+    "rating": 4.4,
+    "reviews": 0,
+    "stock": 0,
+    "sku": "VF-SSD-042",
+    "warranty": "1 Year (demo placeholder)",
+    "returnPolicy": "7 Days Replacement (demo placeholder)",
+    "delivery": {
+      "freeDelivery": true,
+      "codAvailable": false,
+      "estimatedDays": "3-5 Business Days"
+    },
+    "seller": {
+      "name": "VISIONFORGE Official",
+      "verified": true,
+      "rating": 4.8,
+      "location": "Mumbai, Maharashtra"
+    }
+  },
+  {
+    "id": 43,
+    "name": "VISIONFORGE 2TB Gen4 NVMe SSD",
+    "category": "Storage",
+    "price": 11999,
+    "images": [
+      "/products/ssd-1.jpg"
+    ],
+    "description": "VISIONFORGE catalogue demo listing. 2TB PCIe Gen4 M.2 NVMe solid-state drive. Final manufacturer, exact model, and component compatibility must be confirmed before production sale.",
+    "specifications": {
+      "configuration": "2TB PCIe Gen4 M.2 NVMe solid-state drive",
+      "category": "Storage",
+      "usage": "Gaming, productivity and everyday computing",
+      "note": "Demo catalogue specification; confirm exact retail model before sale."
+    },
+    "features": [
+      "Category-specific configuration",
+      "Compatibility details to be confirmed",
+      "VISIONFORGE catalogue listing"
+    ],
+    "whatsInTheBox": [
+      "Product",
+      "Quick Start Guide"
+    ],
+    "rating": 4.4,
+    "reviews": 0,
+    "stock": 0,
+    "sku": "VF-SSD-043",
+    "warranty": "1 Year (demo placeholder)",
+    "returnPolicy": "7 Days Replacement (demo placeholder)",
+    "delivery": {
+      "freeDelivery": true,
+      "codAvailable": false,
+      "estimatedDays": "3-5 Business Days"
+    },
+    "seller": {
+      "name": "VISIONFORGE Official",
+      "verified": true,
+      "rating": 4.8,
+      "location": "Mumbai, Maharashtra"
+    }
+  },
+  {
+    "id": 44,
+    "name": "VISIONFORGE 4TB NVMe SSD",
+    "category": "Storage",
+    "price": 25999,
+    "images": [
+      "/products/ssd-1.jpg"
+    ],
+    "description": "VISIONFORGE catalogue demo listing. 4TB M.2 NVMe solid-state drive for high-capacity storage. Final manufacturer, exact model, and component compatibility must be confirmed before production sale.",
+    "specifications": {
+      "configuration": "4TB M.2 NVMe solid-state drive for high-capacity storage",
+      "category": "Storage",
+      "usage": "Gaming, productivity and everyday computing",
+      "note": "Demo catalogue specification; confirm exact retail model before sale."
+    },
+    "features": [
+      "Category-specific configuration",
+      "Compatibility details to be confirmed",
+      "VISIONFORGE catalogue listing"
+    ],
+    "whatsInTheBox": [
+      "Product",
+      "Quick Start Guide"
+    ],
+    "rating": 4.4,
+    "reviews": 0,
+    "stock": 0,
+    "sku": "VF-SSD-044",
+    "warranty": "1 Year (demo placeholder)",
+    "returnPolicy": "7 Days Replacement (demo placeholder)",
+    "delivery": {
+      "freeDelivery": true,
+      "codAvailable": false,
+      "estimatedDays": "3-5 Business Days"
+    },
+    "seller": {
+      "name": "VISIONFORGE Official",
+      "verified": true,
+      "rating": 4.8,
+      "location": "Mumbai, Maharashtra"
+    }
+  },
+  {
+    "id": 45,
+    "name": "VISIONFORGE 15.6-inch Gaming Laptop",
+    "category": "Laptops",
+    "price": 69999,
+    "images": [
+      "/products/laptop-1.jpg"
+    ],
+    "description": "VISIONFORGE catalogue demo listing. 15.6-inch high-refresh display, 16GB RAM, 512GB SSD, dedicated GPU class. Final manufacturer, exact model, and component compatibility must be confirmed before production sale.",
+    "specifications": {
+      "configuration": "15.6-inch high-refresh display, 16GB RAM, 512GB SSD, dedicated GPU class",
+      "category": "Laptops",
+      "usage": "Gaming, productivity and everyday computing",
+      "note": "Demo catalogue specification; confirm exact retail model before sale."
+    },
+    "features": [
+      "Category-specific configuration",
+      "Compatibility details to be confirmed",
+      "VISIONFORGE catalogue listing"
+    ],
+    "whatsInTheBox": [
+      "Product",
+      "Quick Start Guide"
+    ],
+    "rating": 4.4,
+    "reviews": 0,
+    "stock": 0,
+    "sku": "VF-LAP-045",
+    "warranty": "1 Year (demo placeholder)",
+    "returnPolicy": "7 Days Replacement (demo placeholder)",
+    "delivery": {
+      "freeDelivery": true,
+      "codAvailable": false,
+      "estimatedDays": "3-5 Business Days"
+    },
+    "seller": {
+      "name": "VISIONFORGE Official",
+      "verified": true,
+      "rating": 4.8,
+      "location": "Mumbai, Maharashtra"
+    }
+  },
+  {
+    "id": 46,
+    "name": "VISIONFORGE 16-inch Creator Laptop",
+    "category": "Laptops",
+    "price": 89999,
+    "images": [
+      "/products/laptop-1.jpg"
+    ],
+    "description": "VISIONFORGE catalogue demo listing. 16-inch display, 32GB RAM, 1TB SSD, creator-focused processor class. Final manufacturer, exact model, and component compatibility must be confirmed before production sale.",
+    "specifications": {
+      "configuration": "16-inch display, 32GB RAM, 1TB SSD, creator-focused processor class",
+      "category": "Laptops",
+      "usage": "Gaming, productivity and everyday computing",
+      "note": "Demo catalogue specification; confirm exact retail model before sale."
+    },
+    "features": [
+      "Category-specific configuration",
+      "Compatibility details to be confirmed",
+      "VISIONFORGE catalogue listing"
+    ],
+    "whatsInTheBox": [
+      "Product",
+      "Quick Start Guide"
+    ],
+    "rating": 4.4,
+    "reviews": 0,
+    "stock": 0,
+    "sku": "VF-LAP-046",
+    "warranty": "1 Year (demo placeholder)",
+    "returnPolicy": "7 Days Replacement (demo placeholder)",
+    "delivery": {
+      "freeDelivery": true,
+      "codAvailable": false,
+      "estimatedDays": "3-5 Business Days"
+    },
+    "seller": {
+      "name": "VISIONFORGE Official",
+      "verified": true,
+      "rating": 4.8,
+      "location": "Mumbai, Maharashtra"
+    }
+  },
+  {
+    "id": 47,
+    "name": "VISIONFORGE 14-inch Performance Laptop",
+    "category": "Laptops",
+    "price": 74999,
+    "images": [
+      "/products/laptop-1.jpg"
+    ],
+    "description": "VISIONFORGE catalogue demo listing. 14-inch display, 16GB RAM, 1TB SSD, portable performance configuration. Final manufacturer, exact model, and component compatibility must be confirmed before production sale.",
+    "specifications": {
+      "configuration": "14-inch display, 16GB RAM, 1TB SSD, portable performance configuration",
+      "category": "Laptops",
+      "usage": "Gaming, productivity and everyday computing",
+      "note": "Demo catalogue specification; confirm exact retail model before sale."
+    },
+    "features": [
+      "Category-specific configuration",
+      "Compatibility details to be confirmed",
+      "VISIONFORGE catalogue listing"
+    ],
+    "whatsInTheBox": [
+      "Product",
+      "Quick Start Guide"
+    ],
+    "rating": 4.4,
+    "reviews": 0,
+    "stock": 0,
+    "sku": "VF-LAP-047",
+    "warranty": "1 Year (demo placeholder)",
+    "returnPolicy": "7 Days Replacement (demo placeholder)",
+    "delivery": {
+      "freeDelivery": true,
+      "codAvailable": false,
+      "estimatedDays": "3-5 Business Days"
+    },
+    "seller": {
+      "name": "VISIONFORGE Official",
+      "verified": true,
+      "rating": 4.8,
+      "location": "Mumbai, Maharashtra"
+    }
+  },
+  {
+    "id": 48,
+    "name": "VISIONFORGE Pulse 5G Smartphone",
+    "category": "Mobiles",
+    "price": 24999,
+    "images": [
+      "/products/mobile-1.jpg"
+    ],
+    "description": "VISIONFORGE catalogue demo listing. 5G smartphone concept, 8GB RAM, 256GB storage, high-refresh display. Final manufacturer, exact model, and component compatibility must be confirmed before production sale.",
+    "specifications": {
+      "configuration": "5G smartphone concept, 8GB RAM, 256GB storage, high-refresh display",
+      "category": "Mobiles",
+      "usage": "Gaming, productivity and everyday computing",
+      "note": "Demo catalogue specification; confirm exact retail model before sale."
+    },
+    "features": [
+      "Category-specific configuration",
+      "Compatibility details to be confirmed",
+      "VISIONFORGE catalogue listing"
+    ],
+    "whatsInTheBox": [
+      "Product",
+      "Quick Start Guide"
+    ],
+    "rating": 4.4,
+    "reviews": 0,
+    "stock": 0,
+    "sku": "VF-MOB-048",
+    "warranty": "1 Year (demo placeholder)",
+    "returnPolicy": "7 Days Replacement (demo placeholder)",
+    "delivery": {
+      "freeDelivery": true,
+      "codAvailable": false,
+      "estimatedDays": "3-5 Business Days"
+    },
+    "seller": {
+      "name": "VISIONFORGE Official",
+      "verified": true,
+      "rating": 4.8,
+      "location": "Mumbai, Maharashtra"
+    }
+  },
+  {
+    "id": 49,
+    "name": "VISIONFORGE Edge 5G Smartphone",
+    "category": "Mobiles",
+    "price": 32999,
+    "images": [
+      "/products/mobile-1.jpg"
+    ],
+    "description": "VISIONFORGE catalogue demo listing. 5G smartphone concept, 12GB RAM, 256GB storage, advanced camera class. Final manufacturer, exact model, and component compatibility must be confirmed before production sale.",
+    "specifications": {
+      "configuration": "5G smartphone concept, 12GB RAM, 256GB storage, advanced camera class",
+      "category": "Mobiles",
+      "usage": "Gaming, productivity and everyday computing",
+      "note": "Demo catalogue specification; confirm exact retail model before sale."
+    },
+    "features": [
+      "Category-specific configuration",
+      "Compatibility details to be confirmed",
+      "VISIONFORGE catalogue listing"
+    ],
+    "whatsInTheBox": [
+      "Product",
+      "Quick Start Guide"
+    ],
+    "rating": 4.4,
+    "reviews": 0,
+    "stock": 0,
+    "sku": "VF-MOB-049",
+    "warranty": "1 Year (demo placeholder)",
+    "returnPolicy": "7 Days Replacement (demo placeholder)",
+    "delivery": {
+      "freeDelivery": true,
+      "codAvailable": false,
+      "estimatedDays": "3-5 Business Days"
+    },
+    "seller": {
+      "name": "VISIONFORGE Official",
+      "verified": true,
+      "rating": 4.8,
+      "location": "Mumbai, Maharashtra"
+    }
+  },
+  {
+    "id": 50,
+    "name": "VISIONFORGE Ultra 5G Smartphone",
+    "category": "Mobiles",
+    "price": 42999,
+    "images": [
+      "/products/mobile-1.jpg"
+    ],
+    "description": "VISIONFORGE catalogue demo listing. 5G smartphone concept, 12GB RAM, 512GB storage, flagship processor class. Final manufacturer, exact model, and component compatibility must be confirmed before production sale.",
+    "specifications": {
+      "configuration": "5G smartphone concept, 12GB RAM, 512GB storage, flagship processor class",
+      "category": "Mobiles",
+      "usage": "Gaming, productivity and everyday computing",
+      "note": "Demo catalogue specification; confirm exact retail model before sale."
+    },
+    "features": [
+      "Category-specific configuration",
+      "Compatibility details to be confirmed",
+      "VISIONFORGE catalogue listing"
+    ],
+    "whatsInTheBox": [
+      "Product",
+      "Quick Start Guide"
+    ],
+    "rating": 4.4,
+    "reviews": 0,
+    "stock": 0,
+    "sku": "VF-MOB-050",
+    "warranty": "1 Year (demo placeholder)",
+    "returnPolicy": "7 Days Replacement (demo placeholder)",
+    "delivery": {
+      "freeDelivery": true,
+      "codAvailable": false,
+      "estimatedDays": "3-5 Business Days"
+    },
+    "seller": {
+      "name": "VISIONFORGE Official",
+      "verified": true,
+      "rating": 4.8,
+      "location": "Mumbai, Maharashtra"
+    }
+  }
 ];
 
 export default products;

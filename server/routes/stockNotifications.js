@@ -1,5 +1,4 @@
 const express = require("express");
-const crypto = require("crypto");
 const nodemailer = require("nodemailer");
 const StockNotification = require("../models/StockNotification");
 
@@ -9,13 +8,6 @@ function isValidEmail(email) {
   return typeof email === "string" &&
     email.length <= 254 &&
     /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-}
-
-function safeEqual(leftValue, rightValue) {
-  if (!leftValue || !rightValue) return false;
-  const left = Buffer.from(String(leftValue));
-  const right = Buffer.from(String(rightValue));
-  return left.length === right.length && crypto.timingSafeEqual(left, right);
 }
 
 function escapeHtml(value) {

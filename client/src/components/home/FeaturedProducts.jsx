@@ -2,6 +2,7 @@
 import { Link } from "react-router-dom";
 import { useCart } from "../../context/CartContext.jsx";
 import { useInventory } from "../../context/InventoryContext.jsx";
+import { getProductPlaceholder } from "../../utils/productImage.js";
 
 function FeaturedProducts() {
   const { addToCart } = useCart();
@@ -12,7 +13,7 @@ function FeaturedProducts() {
     .map((id) => {
       const product = catalogueProducts.find((item) => item.id === id);
       return product
-        ? { ...product, image: product.images?.[0] || product.image || "" }
+        ? { ...product, image: product.images?.[0] || product.image || getProductPlaceholder(product.category) }
         : null;
     })
     .filter(Boolean);
@@ -51,6 +52,10 @@ function FeaturedProducts() {
                     src={product.image}
                     alt={product.name}
                     loading="lazy"
+                    onError={(event) => {
+                      event.currentTarget.onerror = null;
+                      event.currentTarget.src = getProductPlaceholder(product.category);
+                    }}
                   />
                 </div>
 

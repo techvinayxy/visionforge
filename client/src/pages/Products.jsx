@@ -4,6 +4,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { useCart } from "../context/CartContext.jsx";
 import { useWishlist } from "../context/WishlistContext.jsx";
 import { useInventory } from "../context/InventoryContext.jsx";
+import { getProductPlaceholder } from "../utils/productImage.js";
 
 
 const categories = [
@@ -227,7 +228,15 @@ function Products() {
                     className="product-card-link"
                   >
                     <div className="product-image">
-                      <img src={product.image} alt={product.name} />
+                      <img
+                        src={product.images?.[0] || product.image || getProductPlaceholder(product.category)}
+                        alt={product.name}
+                        loading="lazy"
+                        onError={(event) => {
+                          event.currentTarget.onerror = null;
+                          event.currentTarget.src = getProductPlaceholder(product.category);
+                        }}
+                      />
                     </div>
 
                     <div className="product-info">

@@ -6,6 +6,7 @@ import {
   useEffect,
   useState,
 } from "react";
+import catalogueProducts from "../data/products.js";
 
 const CompareContext = createContext(null);
 const STORAGE_KEY = "visionforge-compare-products";
@@ -15,7 +16,19 @@ function readSavedProducts() {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
     const parsed = saved ? JSON.parse(saved) : [];
-    return Array.isArray(parsed) ? parsed.slice(0, MAX_COMPARE) : [];
+    return Array.isArray(parsed)
+      ? parsed
+          .slice(0, MAX_COMPARE)
+          .map((savedProduct) => {
+            const product = catalogueProducts.find(
+              (item) => String(item.id) === String(savedProduct?.id)
+            );
+            return product
+              ? { ...product, image: product.images?.[0] || product.image || "" }
+              : null;
+          })
+          .filter(Boolean)
+      : [];
   } catch {
     return [];
   }

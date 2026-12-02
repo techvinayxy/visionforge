@@ -145,43 +145,6 @@ router.post("/subscribe", subscribeToStockNotifications);
 // Expose the same handler for explicit top-level registration in the Vercel app.
 router.subscribeToStockNotifications = subscribeToStockNotifications;
 
-// Called by a trusted inventory workflow after stock has been updated above zero.
-// Keep STOCK_NOTIFICATION_SECRET only in the server environment; never expose it to the browser.
-router.post("/restock", async (req, res) => {
-  const configuredSecret = process.env.STOCK_NOTIFICATION_SECRET;
-  const suppliedSecret = (req.headers.authorization || "").replace(/^Bearer\s+/i, "");
-  if (!configuredSecret || configuredSecret.length < 32 || !safeEqual(suppliedSecret, configuredSecret)) {
-    return res.status(401).json({ message: "Unauthorized." });
-  }
-
-  const productId = Number(req.body?.productId);
-  const productName = typeof req.body?.productName === "string" ? req.body.productName.trim() : "";
-  const stock = Number(req.body?.stock);
-  if (!Number.isInteger(productId) || productId < 1 || !productName || productName.length > 160 ||
-      !Number.isFinite(stock) || stock <= 0) {
-    return res.status(400).json({ message: "A valid product and positive stock quantity are required." });
-  }
-
-  try {
-    const subscribers = await StockNotification.find({ productId }).lean();
-    let sent = 0;
-    const failed = [];
-    for (const subscriber of subscribers) {
-      try {
-        await sendBackInStockEmail(subscriber.email, productName);
-        await StockNotification.deleteOne({ _id: subscriber._id });
-        sent += 1;
-      } catch (error) {
-        console.error("Back-in-stock email failed:", error.message);
-        failed.push(subscriber.email);
-      }
-    }
-    return res.json({ message: "Restock notification run completed.", subscribers: subscribers.length, sent, failed });
-  } catch (error) {
-    console.error("Restock notification run failed:", error.message);
-    return res.status(500).json({ message: "Unable to process stock notifications." });
-  }
-});
 
 router.sendBackInStockEmail = sendBackInStockEmail;
 

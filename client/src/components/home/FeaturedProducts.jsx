@@ -1,10 +1,11 @@
 
 import { Link } from "react-router-dom";
 import { useCart } from "../../context/CartContext.jsx";
-import catalogueProducts from "../../data/products.js";
+import { useInventory } from "../../context/InventoryContext.jsx";
 
 function FeaturedProducts() {
   const { addToCart } = useCart();
+  const { products: catalogueProducts, loading: inventoryLoading } = useInventory();
 
   const featuredProductIds = [1, 5, 18, 20];
   const products = featuredProductIds
@@ -74,9 +75,10 @@ function FeaturedProducts() {
                 <div className="product-bottom">
                   <button
                     type="button"
+                    disabled={inventoryLoading || product.stock == null || product.stock <= 0}
                     onClick={() => handleAddToCart(product)}
                   >
-                    Add to Cart
+                    {inventoryLoading ? "Checking Stock…" : product.stock == null ? "Stock Unavailable" : product.stock > 0 ? "Add to Cart" : "Sold Out"}
                   </button>
                 </div>
               </div>

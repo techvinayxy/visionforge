@@ -38,7 +38,7 @@ function getStockLimit(product) {
     product.stock === null ||
     product.stock === ""
   ) {
-    return MAX_CART_QUANTITY;
+    return 0;
   }
 
   const stock = Number(product.stock);

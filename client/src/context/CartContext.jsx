@@ -6,7 +6,7 @@ import {
   useRef,
   useState,
 } from "react";
-import products from "../data/products";
+import { useInventory } from "./InventoryContext.jsx";
 
 const CartContext = createContext(null);
 const CART_STORAGE_KEY = "visionforge-cart";
@@ -16,42 +16,17 @@ function getSavedCart() {
   try {
     const saved = JSON.parse(localStorage.getItem(CART_STORAGE_KEY));
     if (!Array.isArray(saved)) return [];
-
-    // Reconcile persisted cart entries with the current catalogue so older
-    // saved carts inherit authoritative stock values and quantities are clamped.
-    return saved
-      .map((item) => {
-        if (item.isCustomBuildPart) return item;
-
-        const catalogueProduct = products.find(
-          (product) => String(product.id) === String(item.id ?? item._id)
-        );
-        if (!catalogueProduct) return item;
-
-        const stock = Number(catalogueProduct.stock);
-        const stockLimit = Number.isFinite(stock)
-          ? Math.min(MAX_CART_QUANTITY, Math.max(0, Math.floor(stock)))
-          : MAX_CART_QUANTITY;
-
-        return {
-          ...item,
-          ...catalogueProduct,
-          ...item,
-          stock: catalogueProduct.stock,
-          quantity: Math.min(
-            Math.max(1, Math.floor(Number(item.quantity) || 1)),
-            stockLimit
-          ),
-        };
-      })
-      .filter(
-        (item) =>
-          item.isCustomBuildPart ||
-          item.stock === undefined ||
-          item.stock === null ||
-          item.stock === "" ||
-          Number(item.stock) > 0
-      );
+    // Persisted quantities are retained until the live inventory snapshot arrives.
+    // Static catalogue stock is deliberately not trusted as inventory.
+    return saved.map((item) => ({
+      ...item,
+      quantity: Math.min(
+        MAX_CART_QUANTITY,
+        Math.max(1, Math.floor(Number(item.quantity) || 1))
+      ),
+      stock: null,
+      inventoryConfigured: false,
+    }));
   } catch {
     return [];
   }
@@ -74,6 +49,7 @@ function getStockLimit(product) {
 
 export function CartProvider({ children }) {
   const [cartItems, setCartItems] = useState(getSavedCart);
+  const { inventoryById, loading: inventoryLoading } = useInventory();
   const buildKeysRef = useRef(null);
 
   if (buildKeysRef.current === null) {
@@ -90,12 +66,31 @@ export function CartProvider({ children }) {
     }
   }, [cartItems]);
 
+  useEffect(() => {
+    if (inventoryLoading) return;
+    setCartItems((currentItems) => currentItems.map((item) => {
+      if (item.isCustomBuildPart) return item;
+      const record = inventoryById[String(item.id ?? item._id)];
+      return {
+        ...item,
+        stock: record ? record.stock : null,
+        inventoryConfigured: Boolean(record),
+      };
+    }));
+  }, [inventoryById, inventoryLoading]);
+
   const addToCart = (product, quantity = 1) => {
     if (!product || product.id == null) return false;
 
     const requestedQuantity = Math.max(1, Math.floor(Number(quantity) || 1));
-    const stockLimit = getStockLimit(product);
-    if (stockLimit < 1) return false;
+    const inventoryRecord = inventoryById[String(product.id)];
+    if (!inventoryRecord || inventoryRecord.stock < 1) return false;
+    const stockLimit = Math.min(MAX_CART_QUANTITY, inventoryRecord.stock);
+    const liveProduct = {
+      ...product,
+      stock: inventoryRecord.stock,
+      inventoryConfigured: true,
+    };
 
     setCartItems((currentItems) => {
       const existingItem = currentItems.find(
@@ -113,7 +108,7 @@ export function CartProvider({ children }) {
           String(item.id) === String(product.id)
             ? {
                 ...item,
-                ...product,
+                ...liveProduct,
                 quantity: Math.min(
                   currentQuantity + requestedQuantity,
                   effectiveStockLimit
@@ -125,7 +120,7 @@ export function CartProvider({ children }) {
 
       return [
         ...currentItems,
-        { ...product, quantity: Math.min(requestedQuantity, stockLimit) },
+        { ...liveProduct, quantity: Math.min(requestedQuantity, stockLimit) },
       ];
     });
 

@@ -1,12 +1,13 @@
 
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import products from "../data/products";
+import { useInventory } from "../context/InventoryContext.jsx";
 import { useCart } from "../context/CartContext";
 import { useWishlist } from "../context/WishlistContext.jsx";
 
 function ProductDetails() {
   const { id } = useParams();
+  const { products, loading: inventoryLoading } = useInventory();
   const product = products.find((item) => item.id === Number(id));
   const { addToCart } = useCart();
   const { isWishlisted, toggleWishlist } = useWishlist();
@@ -79,12 +80,12 @@ function ProductDetails() {
   };
 
   const handleAddToCart = () => {
-    if (!product.stock || quantity > product.stock) {
+    if (product.stock == null || product.stock < 1 || quantity > product.stock) {
       alert("This product is currently out of stock.");
       return;
     }
 
-    addToCart(
+    const added = addToCart(
       {
         ...product,
         images,
@@ -92,6 +93,10 @@ function ProductDetails() {
       quantity
     );
 
+    if (!added) {
+      alert("Live stock is unavailable or insufficient. Please refresh and try again.");
+      return;
+    }
     alert(`${product.name} added to your cart!`);
   };
 
@@ -209,7 +214,9 @@ function ProductDetails() {
             )}
 
             <div className="product-stock">
-              {product.stock > 0 ? (
+              {inventoryLoading || product.stock == null ? (
+                <span>Checking live availability…</span>
+              ) : product.stock > 0 ? (
                 <>
                   <span className="stock-dot"></span>
                   In Stock
@@ -219,7 +226,7 @@ function ProductDetails() {
               )}
             </div>
 
-            {!(Number(product.stock) > 0) && (
+            {product.stock === 0 && (
               <form className="stock-notify-form" onSubmit={handleStockNotification}>
                 <h3>Get notified when back in stock</h3>
                 <p>This product is currently sold out. Leave your email and we will let you know when it becomes available.</p>
@@ -263,7 +270,7 @@ function ProductDetails() {
               <button
                 type="button"
                 className="add-cart-large"
-                disabled={!product.stock}
+                disabled={inventoryLoading || product.stock == null || product.stock <= 0}
                 onClick={handleAddToCart}
               >
                 🛒 Add to Cart
@@ -272,7 +279,7 @@ function ProductDetails() {
               <button
                 type="button"
                 className="buy-now-btn"
-                disabled={!product.stock}
+                disabled={inventoryLoading || product.stock == null || product.stock <= 0}
               >
                 Buy Now
               </button>

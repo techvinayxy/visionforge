@@ -1012,6 +1012,9 @@ const products = [
     "category": "Gaming PCs",
     "price": 64999,
     "images": [
+      "https://res.cloudinary.com/cm0zg2bc/image/upload/v1796298918/0x0.webp",
+      "https://res.cloudinary.com/cm0zg2bc/image/upload/v1796298938/HP-Omen-Gaming-Desktops.jpg",
+      "https://res.cloudinary.com/cm0zg2bc/image/upload/v1796299032/05H1tAROhWRoiqdWh26XWrK-1.fit_lim.v1640873931.jpg",
       "https://jp.ext.hp.com/content/dam/jp-ext-hp-com/jp/ja/ec/gaming/personal/omen_25l_intel/images/move_top_full.jpg"
     ],
     "description": "VISIONFORGE catalogue demo listing. Ryzen 5 class CPU, entry RTX-class graphics, 16GB DDR4, 512GB SSD. Final manufacturer, exact model, and component compatibility must be confirmed before production sale.",

@@ -9,7 +9,7 @@ const router = express.Router();
 const cataloguePromise = import("../../shared/catalogue.mjs").then(({ default: products }) => products);
 
 async function requireCustomer(req, res, next) {
-  const match = (req.headers.authorization || "").match(/^Bearer\\s+(.+)$/i);
+  const match = (req.headers.authorization || "").match(/^Bearer\s+(.+)$/i);
   if (!match) return res.status(401).json({ message: "Please sign in to continue." });
   if (!process.env.JWT_SECRET) return res.status(503).json({ message: "Authentication is temporarily unavailable." });
 
@@ -34,7 +34,7 @@ function cleanAddress(value) {
   }
   if (!clean.country) clean.country = "India";
   if (!clean.fullName || clean.fullName.length > 100 ||
-      !/^[+0-9()\\s-]{7,20}$/.test(clean.phone) ||
+      !/^[+0-9()\s-]{7,20}$/.test(clean.phone) ||
       !clean.addressLine1 || clean.addressLine1.length > 200 ||
       clean.addressLine2.length > 200 ||
       !clean.city || clean.city.length > 80 ||

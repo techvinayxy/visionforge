@@ -4,7 +4,7 @@ import { useAuth } from "../context/AuthContext";
 import { useCart } from "../context/CartContext";
 import "./Checkout.css";
 
-const API_BASE_URL = (import.meta.env.VITE_API_URL || (import.meta.env.PROD ? "https://visionforge-api.vercel.app" : "")).replace(/\\/+$/, "");
+const API_BASE_URL = (import.meta.env.VITE_API_URL || (import.meta.env.PROD ? "https://visionforge-api.vercel.app" : "")).replace(/\/+$/, "");
 
 const initialAddress = {
   fullName: "",

@@ -76,6 +76,7 @@ function Navbar() {
 
           {isAuthenticated ? (
             <>
+              <Link to="/orders" className="navbar-user" onClick={closeMenu}>My Orders</Link>
               <span className="navbar-user">
                 Hi, {user?.firstName || "User"}
               </span>

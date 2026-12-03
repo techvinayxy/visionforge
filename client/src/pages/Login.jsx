@@ -37,7 +37,9 @@ function Login() {
         email: form.email.trim().toLowerCase(),
       });
 
-      navigate("/", { replace: true });
+      const requestedPath = new URLSearchParams(window.location.search).get("redirect");
+      const safePath = requestedPath && requestedPath.startsWith("/") && !requestedPath.startsWith("//") ? requestedPath : "/";
+      navigate(safePath, { replace: true });
     } catch (err) {
       setError(err.message || "Unable to log in. Please try again.");
     } finally {

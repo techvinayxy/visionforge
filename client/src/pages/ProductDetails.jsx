@@ -1,6 +1,6 @@
 
 import { useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { useInventory } from "../context/InventoryContext.jsx";
 import { useCart } from "../context/CartContext";
 import { useWishlist } from "../context/WishlistContext.jsx";
@@ -8,6 +8,7 @@ import { getProductPlaceholder } from "../utils/productImage.js";
 
 function ProductDetails() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const { products, loading: inventoryLoading } = useInventory();
   const product = products.find((item) => item.id === Number(id));
   const { addToCart } = useCart();
@@ -289,6 +290,14 @@ function ProductDetails() {
                 type="button"
                 className="buy-now-btn"
                 disabled={inventoryLoading || product.stock == null || product.stock <= 0}
+                onClick={() => {
+                  const added = addToCart({ ...product, images }, quantity);
+                  if (!added) {
+                    alert("Live stock is unavailable or insufficient. Please refresh and try again.");
+                    return;
+                  }
+                  navigate("/checkout");
+                }}
               >
                 Buy Now
               </button>

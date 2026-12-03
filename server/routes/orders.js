@@ -1,0 +1,190 @@
+const express = require("express");
+const crypto = require("crypto");
+const jwt = require("jsonwebtoken");
+const User = require("../models/User");
+const Order = require("../models/Order");
+const StockInventory = require("../models/StockInventory");
+
+const router = express.Router();
+const cataloguePromise = import("../../shared/catalogue.mjs").then(({ default: products }) => products);
+
+async function requireCustomer(req, res, next) {
+  const match = (req.headers.authorization || "").match(/^Bearer\\s+(.+)$/i);
+  if (!match) return res.status(401).json({ message: "Please sign in to continue." });
+  if (!process.env.JWT_SECRET) return res.status(503).json({ message: "Authentication is temporarily unavailable." });
+
+  try {
+    const payload = jwt.verify(match[1], process.env.JWT_SECRET);
+    if (!payload.sub || payload.role === "seller") return res.status(403).json({ message: "Customer access is required." });
+    const user = await User.findById(payload.sub).select("_id firstName surname email");
+    if (!user) return res.status(401).json({ message: "Your session is no longer valid. Please sign in again." });
+    req.customer = user;
+    return next();
+  } catch {
+    return res.status(401).json({ message: "Your session has expired. Please sign in again." });
+  }
+}
+
+function cleanAddress(value) {
+  const address = value && typeof value === "object" ? value : {};
+  const fields = ["fullName", "phone", "addressLine1", "addressLine2", "city", "state", "postalCode", "country"];
+  const clean = {};
+  for (const field of fields) {
+    clean[field] = typeof address[field] === "string" ? address[field].trim() : "";
+  }
+  if (!clean.country) clean.country = "India";
+  if (!clean.fullName || clean.fullName.length > 100 ||
+      !/^[+0-9()\\s-]{7,20}$/.test(clean.phone) ||
+      !clean.addressLine1 || clean.addressLine1.length > 200 ||
+      clean.addressLine2.length > 200 ||
+      !clean.city || clean.city.length > 80 ||
+      !clean.state || clean.state.length > 80 ||
+      !/^[A-Za-z0-9 -]{4,12}$/.test(clean.postalCode) ||
+      clean.country.length > 60) return null;
+  return clean;
+}
+
+function publicOrder(order) {
+  return {
+    id: order._id.toString(),
+    orderNumber: order.orderNumber,
+    items: order.items,
+    shippingAddress: order.shippingAddress,
+    subtotal: order.subtotal,
+    shippingFee: order.shippingFee,
+    total: order.total,
+    status: order.status,
+    paymentStatus: order.paymentStatus,
+    createdAt: order.createdAt,
+    updatedAt: order.updatedAt,
+  };
+}
+
+router.use(requireCustomer);
+
+// Create an order record. The server ignores all client-supplied names and prices.
+router.post("/", async (req, res) => {
+  try {
+    const checkoutKey = typeof req.headers["idempotency-key"] === "string"
+      ? req.headers["idempotency-key"].trim()
+      : "";
+    if (!/^[a-f0-9-]{20,80}$/i.test(checkoutKey)) {
+      return res.status(400).json({ message: "A valid checkout request key is required. Please retry checkout." });
+    }
+
+    const existing = await Order.findOne({ checkoutKey, customer: req.customer._id });
+    if (existing) return res.status(200).json({ order: publicOrder(existing), reused: true });
+
+    const address = cleanAddress(req.body?.shippingAddress);
+    if (!address) return res.status(400).json({ message: "Please provide a complete and valid delivery address." });
+
+    const rawItems = Array.isArray(req.body?.items) ? req.body.items : [];
+    if (!rawItems.length || rawItems.length > 30) {
+      return res.status(400).json({ message: "Your cart is empty or contains too many items." });
+    }
+
+    const quantities = new Map();
+    for (const item of rawItems) {
+      const productId = Number(item?.productId);
+      const quantity = Number(item?.quantity);
+      if (!Number.isSafeInteger(productId) || productId < 1 ||
+          !Number.isSafeInteger(quantity) || quantity < 1 || quantity > 99) {
+        return res.status(400).json({ message: "One or more cart items are invalid. Please refresh your cart." });
+      }
+      quantities.set(productId, (quantities.get(productId) || 0) + quantity);
+    }
+
+    const [catalogue, inventoryRecords] = await Promise.all([
+      cataloguePromise,
+      StockInventory.find({ productId: { $in: [...quantities.keys()] } }).lean(),
+    ]);
+    const productsById = new Map(catalogue.map((product) => [Number(product.id), product]));
+    const inventoryById = new Map(inventoryRecords.map((record) => [Number(record.productId), record]));
+
+    const items = [];
+    for (const [productId, quantity] of quantities) {
+      const product = productsById.get(productId);
+      const inventory = inventoryById.get(productId);
+      if (!product) return res.status(400).json({ message: "A product in your cart is no longer available." });
+      if (!inventory) return res.status(409).json({ message: `${product.name} stock is not configured yet. Please contact support.` });
+      if (inventory.stock < quantity) return res.status(409).json({ message: `${product.name} has only ${inventory.stock} item(s) available. Please update your cart.` });
+      const unitPrice = Number(product.price);
+      if (!Number.isSafeInteger(unitPrice) || unitPrice < 0) {
+        return res.status(503).json({ message: "A product price is temporarily unavailable. Please try again." });
+      }
+      items.push({
+        productId,
+        name: product.name,
+        image: Array.isArray(product.images) ? (product.images[0] || "") : "",
+        category: product.category || "",
+        quantity,
+        unitPrice,
+        lineTotal: unitPrice * quantity,
+      });
+    }
+
+    const subtotal = items.reduce((sum, item) => sum + item.lineTotal, 0);
+    if (!Number.isSafeInteger(subtotal) || subtotal <= 0) {
+      return res.status(400).json({ message: "The order total is invalid." });
+    }
+
+    const orderNumber = `VF-${Date.now().toString(36).toUpperCase()}-${crypto.randomBytes(3).toString("hex").toUpperCase()}`;
+    const order = await Order.create({
+      orderNumber,
+      customer: req.customer._id,
+      checkoutKey,
+      items,
+      shippingAddress: address,
+      subtotal,
+      shippingFee: 0,
+      total: subtotal,
+      status: "pending_payment",
+      paymentStatus: "not_started",
+    });
+
+    return res.status(201).json({
+      message: "Order created. Payment is not available yet; your order is pending payment.",
+      order: publicOrder(order),
+      paymentEnabled: false,
+    });
+  } catch (error) {
+    if (error.code === 11000) {
+      const existing = await Order.findOne({ checkoutKey: req.headers["idempotency-key"], customer: req.customer._id });
+      if (existing) return res.status(200).json({ order: publicOrder(existing), reused: true });
+    }
+    console.error("Order creation failed:", error.message);
+    return res.status(500).json({ message: "Unable to create your order right now. Please try again." });
+  }
+});
+
+router.get("/", async (req, res) => {
+  try {
+    const orders = await Order.find({ customer: req.customer._id })
+      .select("-checkoutKey -paymentReference")
+      .sort({ createdAt: -1 })
+      .limit(50)
+      .lean();
+    return res.json({ orders: orders.map((order) => publicOrder(order)), total: orders.length });
+  } catch (error) {
+    console.error("Order history failed:", error.message);
+    return res.status(500).json({ message: "Unable to load your orders right now." });
+  }
+});
+
+router.get("/:orderId", async (req, res) => {
+  try {
+    if (!/^[a-f0-9]{24}$/i.test(req.params.orderId)) {
+      return res.status(400).json({ message: "A valid order ID is required." });
+    }
+    const order = await Order.findOne({ _id: req.params.orderId, customer: req.customer._id })
+      .select("-checkoutKey -paymentReference")
+      .lean();
+    if (!order) return res.status(404).json({ message: "Order not found." });
+    return res.json({ order: publicOrder(order) });
+  } catch (error) {
+    console.error("Order detail failed:", error.message);
+    return res.status(500).json({ message: "Unable to load this order right now." });
+  }
+});
+
+module.exports = router;

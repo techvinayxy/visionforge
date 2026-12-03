@@ -3,9 +3,9 @@ import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import "./Checkout.css";
 
-const API_BASE_URL = (import.meta.env.VITE_API_URL || (import.meta.env.PROD ? "https://visionforge-api.vercel.app" : "")).replace(/\\/+$/, "");
+const API_BASE_URL = (import.meta.env.VITE_API_URL || (import.meta.env.PROD ? "https://visionforge-api.vercel.app" : "")).replace(/\/+$/, "");
 const money = (value) => `₹${Number(value || 0).toLocaleString("en-IN")}`;
-const label = (value) => String(value || "").replaceAll("_", " ").replace(/\\b\\w/g, (letter) => letter.toUpperCase());
+const label = (value) => String(value || "").replaceAll("_", " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
 
 export default function Orders({ detail = false }) {
   const { token, isAuthenticated } = useAuth();

@@ -1,60 +1,29 @@
 
 import { Link } from "react-router-dom";
 import { useCart } from "../../context/CartContext.jsx";
+import { useInventory } from "../../context/InventoryContext.jsx";
+import { getProductPlaceholder } from "../../utils/productImage.js";
 
 function FeaturedProducts() {
   const { addToCart } = useCart();
+  const { products: catalogueProducts, loading: inventoryLoading } = useInventory();
 
-  const products = [
-    {
-      id: 1,
-      name: "VISIONFORGE Titan Gaming PC",
-      category: "Gaming PCs",
-      price: 89999,
-      rating: "4.8",
-      image:
-        "https://res.cloudinary.com/cm0zg2bc/image/upload/v1790958993/Titan_Gaming_PC.png",
-    },
-    {
-      id: 5,
-      name: "RTX Gaming Graphics Card",
-      category: "Graphics Cards",
-      price: 54999,
-      rating: "4.7",
-      image:
-        "https://res.cloudinary.com/cm0zg2bc/image/upload/v1791011087/RTX_Gaming_Graphics_Card.jpg",
-    },
-    {
-      id: 18,
-      name: "VISIONFORGE Gaming Laptop",
-      category: "Laptops",
-      price: 74999,
-      rating: "4.6",
-      image:
-        "https://res.cloudinary.com/cm0zg2bc/image/upload/v1791527535/Gaming_Laptop.jpg",
-    },
-    {
-      id: 20,
-      name: "VISIONFORGE Performance Smartphone",
-      category: "Mobiles",
-      price: 39999,
-      rating: "4.5",
-      image:
-        "https://res.cloudinary.com/cm0zg2bc/image/upload/v1791528474/Performance_Smartphone.png",
-    },
-  ];
+  const featuredProductIds = [1, 5, 18, 20];
+  const products = featuredProductIds
+    .map((id) => {
+      const product = catalogueProducts.find((item) => item.id === id);
+      return product
+        ? { ...product, image: product.images?.[0] || product.image || getProductPlaceholder(product.category) }
+        : null;
+    })
+    .filter(Boolean);
+
 
   const formatPrice = (price) =>
     `₹${price.toLocaleString("en-IN")}`;
 
   const handleAddToCart = (product) => {
-    addToCart(
-      {
-        ...product,
-        images: [product.image],
-      },
-      1
-    );
+    addToCart(product, 1);
   };
 
   return (
@@ -83,6 +52,10 @@ function FeaturedProducts() {
                     src={product.image}
                     alt={product.name}
                     loading="lazy"
+                    onError={(event) => {
+                      event.currentTarget.onerror = null;
+                      event.currentTarget.src = getProductPlaceholder(product.category);
+                    }}
                   />
                 </div>
 
@@ -107,9 +80,10 @@ function FeaturedProducts() {
                 <div className="product-bottom">
                   <button
                     type="button"
+                    disabled={inventoryLoading || product.stock == null || product.stock <= 0}
                     onClick={() => handleAddToCart(product)}
                   >
-                    Add to Cart
+                    {inventoryLoading ? "Checking Stock…" : product.stock == null ? "Stock Unavailable" : product.stock > 0 ? "Add to Cart" : "Sold Out"}
                   </button>
                 </div>
               </div>

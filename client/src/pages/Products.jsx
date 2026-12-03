@@ -3,15 +3,9 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useCart } from "../context/CartContext.jsx";
 import { useWishlist } from "../context/WishlistContext.jsx";
-import catalogueData from "../data/products";
+import { useInventory } from "../context/InventoryContext.jsx";
+import { getProductPlaceholder } from "../utils/productImage.js";
 
-/* Product inventory defaults to zero until verified stock is entered. */
-const catalogueProducts = catalogueData.map((product) => ({
-  ...product,
-  image: product.images?.[0] || product.image || "",
-}));
-
-const products = catalogueProducts;
 
 const categories = [
   "All",
@@ -37,6 +31,7 @@ const componentCategories = [
 
 function Products() {
   const { addToCart } = useCart();
+  const { products, loading: inventoryLoading, error: inventoryError } = useInventory();
   const { isWishlisted, toggleWishlist } = useWishlist();
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -201,6 +196,7 @@ function Products() {
           </aside>
 
           <main className="products-main">
+            {inventoryError && <p role="status">Live stock is temporarily unavailable. Please refresh before adding products to your cart.</p>}
             <div className="products-toolbar">
               <span>{filteredProducts.length} Products</span>
 
@@ -232,7 +228,15 @@ function Products() {
                     className="product-card-link"
                   >
                     <div className="product-image">
-                      <img src={product.image} alt={product.name} />
+                      <img
+                        src={product.images?.[0] || product.image || getProductPlaceholder(product.category)}
+                        alt={product.name}
+                        loading="lazy"
+                        onError={(event) => {
+                          event.currentTarget.onerror = null;
+                          event.currentTarget.src = getProductPlaceholder(product.category);
+                        }}
+                      />
                     </div>
 
                     <div className="product-info">
@@ -251,10 +255,10 @@ function Products() {
                   <button
                     type="button"
                     className="add-cart-btn"
-                    disabled={!product.stock || product.stock <= 0}
+                    disabled={inventoryLoading || product.stock == null || product.stock <= 0}
                     onClick={() => addToCart(product, 1)}
                   >
-                    {product.stock > 0 ? "🛒 Add to Cart" : "Sold Out"}
+                    {inventoryLoading ? "Checking Stock…" : product.stock == null ? "Stock Unavailable" : product.stock > 0 ? "🛒 Add to Cart" : "Sold Out"}
                   </button>
                 </div>
               ))}

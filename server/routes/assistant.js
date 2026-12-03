@@ -1,7 +1,15 @@
 const express = require("express");
 
 const router = express.Router();
-const catalogue = require("../data/catalogue");
+const cataloguePromise = import("../../shared/catalogue.mjs").then(({ default: products }) =>
+  products.map(({ id, name, category, price, specifications }) => ({
+    id,
+    name,
+    category,
+    price,
+    specifications: specifications || {},
+  }))
+);
 
 const MAX_MESSAGES = 12;
 const MAX_MESSAGE_LENGTH = 2000;
@@ -75,6 +83,7 @@ router.post("/", rateLimit, async (req, res) => {
 
   const requestStartedAt = Date.now();
   try {
+    const catalogue = await cataloguePromise;
     const response = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
       {

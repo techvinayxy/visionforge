@@ -23,6 +23,21 @@ function requireInventorySecret(req, res, next) {
   return next();
 }
 
+// Public catalogue stock snapshot. Only configured inventory records are returned;
+// absent products remain unknown and must never inherit static catalogue stock.
+router.get("/", async (_req, res) => {
+  try {
+    const inventory = await StockInventory.find({})
+      .select("productId productName stock updatedAt")
+      .sort({ productId: 1 })
+      .lean();
+    return res.json({ inventory });
+  } catch (error) {
+    console.error("Inventory snapshot failed:", error.message);
+    return res.status(500).json({ message: "Unable to load inventory right now." });
+  }
+});
+
 // Public stock lookup. A missing record means inventory has not been configured.
 router.get("/:productId/stock", async (req, res) => {
   const productId = Number(req.params.productId);

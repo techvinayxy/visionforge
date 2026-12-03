@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useCart } from "../context/CartContext";
@@ -28,6 +28,7 @@ export default function Checkout() {
   const [address, setAddress] = useState(() => ({ ...initialAddress, fullName: [user?.firstName, user?.surname].filter(Boolean).join(" ") }));
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  const checkoutKeyRef = useRef("");
 
   const orderItems = useMemo(() => cartItems.map((item) => ({
     productId: Number(item.id ?? item._id),
@@ -50,7 +51,10 @@ export default function Checkout() {
 
     setSubmitting(true);
     try {
-      const checkoutKey = window.crypto?.randomUUID?.() || `vf-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+      if (!checkoutKeyRef.current) {
+        checkoutKeyRef.current = window.crypto?.randomUUID?.() || `vf-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+      }
+      const checkoutKey = checkoutKeyRef.current;
       const response = await fetch(`${API_BASE_URL}/api/orders`, {
         method: "POST",
         headers: {
@@ -63,6 +67,7 @@ export default function Checkout() {
       const result = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(result.message || "Unable to create your order. Please try again.");
       if (result.order?.id) {
+        checkoutKeyRef.current = "";
         clearCart();
         navigate(`/orders/${result.order.id}`, { state: { created: true } });
       } else {

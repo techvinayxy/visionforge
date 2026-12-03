@@ -331,22 +331,12 @@ function Cart() {
                   <strong>{formatPrice(cartTotal)}</strong>
                 </div>
 
-                <button
-                  type="button"
-                  className="cart-checkout-btn"
-                  onClick={() =>
-                    showToast(
-                      "warning",
-                      "Checkout coming soon",
-                      "Checkout functionality will be available in the next step."
-                    )
-                  }
-                >
+                <Link to="/checkout" className="cart-checkout-btn">
                   Proceed to Checkout
-                </button>
+                </Link>
 
                 <p className="cart-secure-note">
-                  Secure checkout coming soon.
+                  Review your delivery details and place your order.
                 </p>
               </aside>
             </div>

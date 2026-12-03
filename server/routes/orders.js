@@ -68,7 +68,7 @@ router.post("/", async (req, res) => {
     const checkoutKey = typeof req.headers["idempotency-key"] === "string"
       ? req.headers["idempotency-key"].trim()
       : "";
-    if (!/^[a-f0-9-]{20,80}$/i.test(checkoutKey)) {
+    if (!/^[a-z0-9-]{20,80}$/i.test(checkoutKey)) {
       return res.status(400).json({ message: "A valid checkout request key is required. Please retry checkout." });
     }
 

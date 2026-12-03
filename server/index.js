@@ -8,6 +8,7 @@ const sellerRoutes = require("./routes/sellers");
 const assistantRoutes = require("./routes/assistant");
 const stockNotificationRoutes = require("./routes/stockNotifications");
 const inventoryRoutes = require("./routes/inventory");
+const orderRoutes = require("./routes/orders");
 
 const app = express();
 app.set("trust proxy", 1);
@@ -124,6 +125,7 @@ app.options("/api/stock-notifications/subscribe", (_req, res) => res.status(204)
 app.post("/api/stock-notifications/subscribe", stockNotificationRoutes.subscribeToStockNotifications);
 app.use("/api/stock-notifications", stockNotificationRoutes);
 app.use("/api/inventory", inventoryRoutes);
+app.use("/api/orders", orderRoutes);
 
 app.use((error, _req, res, next) => {
   if (res.headersSent) {

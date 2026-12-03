@@ -967,7 +967,10 @@ const products = [
     "category": "Gaming PCs",
     "price": 159999,
     "images": [
-      "https://www.hp.com/wcsstore/hpusstore/Treatment/rc3/FY26Q1-omen-8302/atf-2.png"
+      "https://res.cloudinary.com/cm0zg2bc/image/upload/v1796298108/backgroundherobanner_2x.avif",
+      "https://res.cloudinary.com/cm0zg2bc/image/upload/v1796298212/020VQdxmS7oxtsp9unDFUZn-34.fit_lim.size_1050x.jpg",
+      "https://res.cloudinary.com/cm0zg2bc/image/upload/v1796298419/KqVBDbLrJLZaiXXAkhh6ji.jpg",
+      "https://res.cloudinary.com/cm0zg2bc/image/upload/v1796298422/16571-1.a9a9a2791b4397e9b427888dd7530df7.jpg"
     ],
     "description": "VISIONFORGE catalogue demo listing. Ryzen 9 class CPU, high-end RTX-class graphics, 32GB DDR5, 2TB NVMe. Final manufacturer, exact model, and component compatibility must be confirmed before production sale.",
     "specifications": {

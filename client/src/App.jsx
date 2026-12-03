@@ -19,6 +19,8 @@ import SellerDashboard from "./pages/SellerDashboard";
 import Login from "./pages/Login";
 import Wishlist from "./pages/Wishlist.jsx";
 import Assistant from "./pages/Assistant.jsx";
+import Checkout from "./pages/Checkout.jsx";
+import Orders from "./pages/Orders.jsx";
 
 function App() {
   const location = useLocation();
@@ -44,6 +46,9 @@ function App() {
         <Route path="/products" element={<Products />} />
         <Route path="/products/:id" element={<ProductDetails />} />
         <Route path="/cart" element={<Cart />} />
+        <Route path="/checkout" element={<Checkout />} />
+        <Route path="/orders" element={<Orders />} />
+        <Route path="/orders/:orderId" element={<Orders detail />} />
         <Route path="/wishlist" element={<Wishlist />} />
         <Route path="/builder" element={<PCBuilder />} />
         <Route path="/compare" element={<Compare />} />

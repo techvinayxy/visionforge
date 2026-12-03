@@ -713,7 +713,9 @@ const products = [
     name: "2TB NVMe Performance SSD",
     category: "Storage",
     price: 13999,
-    images: ["/products/ssd-2.jpg"],
+    images: [
+      "https://cdn11.bigcommerce.com/s-v57yvx1djr/images/stencil/1280x1280/products/7047/25634/WDS200T3B0E__94147.1705375580.jpg?c=2",
+    ],
     description:
       "A 2TB NVMe solid-state drive offering expanded storage for large game libraries, media files and demanding workflows.",
     specifications: {
@@ -1062,7 +1064,7 @@ const products = [
     "category": "Graphics Cards",
     "price": 29999,
     "images": [
-      "https://res.cloudinary.com/cm0zg2bc/image/upload/v1791011087/RTX_Gaming_Graphics_Card.jpg"
+      "https://down-my.img.susercontent.com/file/my-11134207-820la-mlspe7c4f950c7",
     ],
     "description": "VISIONFORGE catalogue demo listing. NVIDIA GeForce RTX 4060-class GPU, 8GB GDDR6, dual-fan cooling. Final manufacturer, exact model, and component compatibility must be confirmed before production sale.",
     "specifications": {
@@ -1104,7 +1106,7 @@ const products = [
     "category": "Graphics Cards",
     "price": 57999,
     "images": [
-      "https://res.cloudinary.com/cm0zg2bc/image/upload/v1791011087/RTX_Gaming_Graphics_Card.jpg"
+      "https://kccshop.vn/media/product/250-12463-vga-gigabyte-geforce-rtx-5060-ti-gaming-oc-8g--gv-n506tgaming-oc-8gd-_6_main.jpeg",
     ],
     "description": "VISIONFORGE catalogue demo listing. NVIDIA GeForce RTX 4070-class GPU, 12GB GDDR6X, triple-fan cooling. Final manufacturer, exact model, and component compatibility must be confirmed before production sale.",
     "specifications": {
@@ -1146,7 +1148,7 @@ const products = [
     "category": "Graphics Cards",
     "price": 26999,
     "images": [
-      "https://res.cloudinary.com/cm0zg2bc/image/upload/v1791011087/RTX_Gaming_Graphics_Card.jpg"
+      "https://www.asrock.com/Graphics-Card/photo/Radeon%20RX%209070%20XT%20Challenger%2016GB%28M1%29.png",
     ],
     "description": "VISIONFORGE catalogue demo listing. AMD Radeon RX 7600-class GPU, 8GB GDDR6, dual-fan cooling. Final manufacturer, exact model, and component compatibility must be confirmed before production sale.",
     "specifications": {
@@ -1188,7 +1190,7 @@ const products = [
     "category": "Graphics Cards",
     "price": 109999,
     "images": [
-      "https://res.cloudinary.com/cm0zg2bc/image/upload/v1791011087/RTX_Gaming_Graphics_Card.jpg"
+      "https://media.ldlc.com/r1600/ld/products/00/06/20/53/LD0006205310.jpg",
     ],
     "description": "VISIONFORGE catalogue demo listing. NVIDIA GeForce RTX 4080-class GPU, 16GB GDDR6X, triple-fan cooling. Final manufacturer, exact model, and component compatibility must be confirmed before production sale.",
     "specifications": {
@@ -1230,7 +1232,7 @@ const products = [
     "category": "Processors",
     "price": 18999,
     "images": [
-      "https://res.cloudinary.com/cm0zg2bc/image/upload/v1791011857/Performance_Gaming_Processor.jpg"
+      "https://www.incehesap.com/resim/icerik/6988ce574d7f6.webp",
     ],
     "description": "VISIONFORGE catalogue demo listing. AMD Ryzen 5 7600-class, 6 cores, 12 threads, AM5 socket. Final manufacturer, exact model, and component compatibility must be confirmed before production sale.",
     "specifications": {
@@ -1272,7 +1274,7 @@ const products = [
     "category": "Processors",
     "price": 27999,
     "images": [
-      "https://res.cloudinary.com/cm0zg2bc/image/upload/v1791011857/Performance_Gaming_Processor.jpg"
+      "https://bizweb.dktcdn.net/thumb/grande/100/492/473/products/thanhphatdesktopremake-cpuryzen-7-9800x3d-2.jpg?v=1744443710663",
     ],
     "description": "VISIONFORGE catalogue demo listing. AMD Ryzen 7 7700-class, 8 cores, 16 threads, AM5 socket. Final manufacturer, exact model, and component compatibility must be confirmed before production sale.",
     "specifications": {
@@ -1314,7 +1316,7 @@ const products = [
     "category": "Processors",
     "price": 38999,
     "images": [
-      "https://res.cloudinary.com/cm0zg2bc/image/upload/v1791011857/Performance_Gaming_Processor.jpg"
+      "https://xstore.md/images/product/2024/11/xstore.md-AMD-Ryzen-9-9950X--Box---100-100001277WOF---AM5--16-cores--4.3---5.7-GHz--AMD-Radeon-1-.jpg",
     ],
     "description": "VISIONFORGE catalogue demo listing. AMD Ryzen 9 7900-class, 12 cores, 24 threads, AM5 socket. Final manufacturer, exact model, and component compatibility must be confirmed before production sale.",
     "specifications": {
@@ -1356,7 +1358,7 @@ const products = [
     "category": "Processors",
     "price": 21999,
     "images": [
-      "https://res.cloudinary.com/cm0zg2bc/image/upload/v1791011857/Performance_Gaming_Processor.jpg"
+      "https://level-up.gg/cdn/shop/files/04_7457f688-0f59-40f2-a0a2-a5bed36d6128.jpg?v=1781962091&width=1500",
     ],
     "description": "VISIONFORGE catalogue demo listing. Intel Core i5-class desktop CPU, 14-core class, LGA1700 socket. Final manufacturer, exact model, and component compatibility must be confirmed before production sale.",
     "specifications": {
@@ -1398,7 +1400,7 @@ const products = [
     "category": "Motherboards",
     "price": 21999,
     "images": [
-      "/products/motherboard-1.jpg"
+      "https://storage-asset.msi.com/global/picture/image/feature/mb/B850/b850-tomahawk-max-wifi/mag-b850-tomahawk-max-wifi-title.png",
     ],
     "description": "VISIONFORGE catalogue demo listing. AMD AM5 platform, DDR5, Wi-Fi, PCIe expansion, M.2 NVMe. Final manufacturer, exact model, and component compatibility must be confirmed before production sale.",
     "specifications": {
@@ -1440,7 +1442,7 @@ const products = [
     "category": "Motherboards",
     "price": 17999,
     "images": [
-      "/products/motherboard-1.jpg"
+      "https://www.arlt.com/out/pictures/master/product/1/1003981_001.jpg",
     ],
     "description": "VISIONFORGE catalogue demo listing. Intel LGA1700 platform, DDR5, PCIe expansion, M.2 NVMe. Final manufacturer, exact model, and component compatibility must be confirmed before production sale.",
     "specifications": {
@@ -1482,7 +1484,7 @@ const products = [
     "category": "Motherboards",
     "price": 32999,
     "images": [
-      "/products/motherboard-1.jpg"
+      "https://www.mlacom.si/iimg/179360/i.jpg",
     ],
     "description": "VISIONFORGE catalogue demo listing. AMD AM5 platform, DDR5, multiple M.2 slots, high-speed expansion. Final manufacturer, exact model, and component compatibility must be confirmed before production sale.",
     "specifications": {
@@ -1524,7 +1526,7 @@ const products = [
     "category": "Motherboards",
     "price": 12999,
     "images": [
-      "/products/motherboard-1.jpg"
+      "https://www.cclonline.com/images/avante/msi-mag-z890-tomahawk_wifi-box.jpg",
     ],
     "description": "VISIONFORGE catalogue demo listing. AMD AM4 platform, DDR4, PCIe expansion, M.2 NVMe. Final manufacturer, exact model, and component compatibility must be confirmed before production sale.",
     "specifications": {
@@ -1566,7 +1568,7 @@ const products = [
     "category": "RAM",
     "price": 4299,
     "images": [
-      "/products/ram-1.jpg"
+      "https://media.spdigital.cl/thumbnails/products/gmm5kpgn_8a8c845e_thumbnail_4096.jpg",
     ],
     "description": "VISIONFORGE catalogue demo listing. 16GB DDR5 desktop memory, 5600 MT/s class, compatible DIMM kit. Final manufacturer, exact model, and component compatibility must be confirmed before production sale.",
     "specifications": {
@@ -1608,7 +1610,7 @@ const products = [
     "category": "RAM",
     "price": 8499,
     "images": [
-      "/products/ram-1.jpg"
+      "https://www.kingstonstore.com.br/cdn/shop/files/FuryDIMM1_842599f8-8fff-4c64-ad18-73ef15e7bf33.jpg?v=1712782984",
     ],
     "description": "VISIONFORGE catalogue demo listing. 32GB DDR5 desktop memory, 6000 MT/s class, compatible DIMM kit. Final manufacturer, exact model, and component compatibility must be confirmed before production sale.",
     "specifications": {
@@ -1650,7 +1652,7 @@ const products = [
     "category": "RAM",
     "price": 16999,
     "images": [
-      "/products/ram-1.jpg"
+      "https://cdn.multitronic.fi/images/prod/3/D/CMK32GX5M2X6200C32-5.webp",
     ],
     "description": "VISIONFORGE catalogue demo listing. 64GB DDR5 desktop memory kit for compatible workstations. Final manufacturer, exact model, and component compatibility must be confirmed before production sale.",
     "specifications": {
@@ -1692,7 +1694,7 @@ const products = [
     "category": "RAM",
     "price": 5999,
     "images": [
-      "/products/ram-1.jpg"
+      "https://media.ark-pc.co.jp/image/item/top/11738256.jpg",
     ],
     "description": "VISIONFORGE catalogue demo listing. 32GB DDR4 desktop memory kit for compatible systems. Final manufacturer, exact model, and component compatibility must be confirmed before production sale.",
     "specifications": {
@@ -1734,7 +1736,7 @@ const products = [
     "category": "Storage",
     "price": 3499,
     "images": [
-      "/products/ssd-1.jpg"
+      "https://static-media.laptopoutlet.co.uk/catalog/product/C/T/CT1000T500SSD8-3-LaptopOutlet-1.jpg?height=650",
     ],
     "description": "VISIONFORGE catalogue demo listing. 500GB M.2 NVMe solid-state drive for compatible desktops and laptops. Final manufacturer, exact model, and component compatibility must be confirmed before production sale.",
     "specifications": {
@@ -1776,7 +1778,7 @@ const products = [
     "category": "Storage",
     "price": 6999,
     "images": [
-      "/products/ssd-1.jpg"
+      "https://www.tnc.com.vn/uploads/product/duyen2021/o-cung-ssd-1tb-samsung-990-pro-nvme-m.2-mz-v9p1t0bw.jpg",
     ],
     "description": "VISIONFORGE catalogue demo listing. 1TB PCIe Gen4 M.2 NVMe solid-state drive. Final manufacturer, exact model, and component compatibility must be confirmed before production sale.",
     "specifications": {
@@ -1818,7 +1820,7 @@ const products = [
     "category": "Storage",
     "price": 11999,
     "images": [
-      "/products/ssd-1.jpg"
+      "https://resources.ptec.pt/images/products/IAIDSO0634_ImgAdi1.jpg",
     ],
     "description": "VISIONFORGE catalogue demo listing. 2TB PCIe Gen4 M.2 NVMe solid-state drive. Final manufacturer, exact model, and component compatibility must be confirmed before production sale.",
     "specifications": {
@@ -1860,7 +1862,7 @@ const products = [
     "category": "Storage",
     "price": 25999,
     "images": [
-      "/products/ssd-1.jpg"
+      "https://www.tncstore.vn/media/product/11879-o-cung-ssd-kingston-fury-renegade-2tb-sfyrd-2000g--2-.jpg",
     ],
     "description": "VISIONFORGE catalogue demo listing. 4TB M.2 NVMe solid-state drive for high-capacity storage. Final manufacturer, exact model, and component compatibility must be confirmed before production sale.",
     "specifications": {
@@ -1902,7 +1904,7 @@ const products = [
     "category": "Laptops",
     "price": 69999,
     "images": [
-      "/products/laptop-1.jpg"
+      "https://images.kaina24.lt/9/68/lenovo-legion-pro-5-16irx10-3.jpg",
     ],
     "description": "VISIONFORGE catalogue demo listing. 15.6-inch high-refresh display, 16GB RAM, 512GB SSD, dedicated GPU class. Final manufacturer, exact model, and component compatibility must be confirmed before production sale.",
     "specifications": {
@@ -1944,7 +1946,7 @@ const products = [
     "category": "Laptops",
     "price": 89999,
     "images": [
-      "/products/laptop-1.jpg"
+      "https://www.redingtononline.com/_next/image?q=75&url=https%3A%2F%2Funbxd-pim-assets.s3.us-east-1.amazonaws.com%2Fimages%2Fcc8dcdfa06aa8325038897985e80cf08%2F1780558401%2FCHNBN00008_1.webp&w=1920",
     ],
     "description": "VISIONFORGE catalogue demo listing. 16-inch display, 32GB RAM, 1TB SSD, creator-focused processor class. Final manufacturer, exact model, and component compatibility must be confirmed before production sale.",
     "specifications": {
@@ -1986,7 +1988,7 @@ const products = [
     "category": "Laptops",
     "price": 74999,
     "images": [
-      "/products/laptop-1.jpg"
+      "https://p1-ofp.static.pub/medias/26974362123_15LOQ_202502060245011753992632857.png?height=700&width=700",
     ],
     "description": "VISIONFORGE catalogue demo listing. 14-inch display, 16GB RAM, 1TB SSD, portable performance configuration. Final manufacturer, exact model, and component compatibility must be confirmed before production sale.",
     "specifications": {
@@ -2028,7 +2030,7 @@ const products = [
     "category": "Mobiles",
     "price": 24999,
     "images": [
-      "/products/mobile-1.jpg"
+      "https://www.grifonul.ro/cs-photos/products/original/oneplus-15-256gb-dual-sim-12gb-ram-infinite-black_3061_1_1766597533.jpg",
     ],
     "description": "VISIONFORGE catalogue demo listing. 5G smartphone concept, 8GB RAM, 256GB storage, high-refresh display. Final manufacturer, exact model, and component compatibility must be confirmed before production sale.",
     "specifications": {
@@ -2070,7 +2072,7 @@ const products = [
     "category": "Mobiles",
     "price": 32999,
     "images": [
-      "/products/mobile-1.jpg"
+      "https://www.lottedutyfree.com.au/cdn/shop/files/884046-Product-0-I-639058363204667625.jpg?v=1782171099",
     ],
     "description": "VISIONFORGE catalogue demo listing. 5G smartphone concept, 12GB RAM, 256GB storage, advanced camera class. Final manufacturer, exact model, and component compatibility must be confirmed before production sale.",
     "specifications": {
@@ -2112,7 +2114,7 @@ const products = [
     "category": "Mobiles",
     "price": 42999,
     "images": [
-      "/products/mobile-1.jpg"
+      "https://http2.mlstatic.com/D_NQ_NP_956497-MLA102883474703_122025-O.webp",
     ],
     "description": "VISIONFORGE catalogue demo listing. 5G smartphone concept, 12GB RAM, 512GB storage, flagship processor class. Final manufacturer, exact model, and component compatibility must be confirmed before production sale.",
     "specifications": {

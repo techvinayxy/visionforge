@@ -462,7 +462,12 @@ const products = [
     name: "High Performance CPU",
     category: "Processors",
     price: 51999,
-    images: ["/products/cpu-3.jpg"],
+    images: [
+      "https://res.cloudinary.com/cm0zg2bc/image/upload/v1796294282/1d68df47df63186707294a1b92f0a2f6f10d6706-2752x1536.webp",
+      "https://res.cloudinary.com/cm0zg2bc/image/upload/v1796299414/how-to-overclock-pc-cpu-hero1534383854365.avif",
+      "https://res.cloudinary.com/cm0zg2bc/image/upload/v1796299693/thumb-1920-1056771.jpg",
+      "https://res.cloudinary.com/cm0zg2bc/image/upload/v1796303136/amd-stock-surges-13-40-as-microsoft-and-samsung-earnings-fuel-ai-chip-rally.jpg",
+    ],
     description:
       "A desktop processor for high-performance gaming, demanding workloads and advanced multitasking.",
     specifications: {

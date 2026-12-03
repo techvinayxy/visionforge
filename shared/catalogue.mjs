@@ -922,7 +922,7 @@ const products = [
     "category": "Gaming PCs",
     "price": 94999,
     "images": [
-      "https://res.cloudinary.com/cm0zg2bc/image/upload/v1790958993/Titan_Gaming_PC.png"
+      "https://www.hp.com/content/dam/sites/omen/worldwide/desktops/omen-35l-amd-nvidia/35l_geforce_rtx%402x.png"
     ],
     "description": "VISIONFORGE catalogue demo listing. Ryzen 5 class CPU, RTX-class graphics, 16GB DDR5, 1TB NVMe. Final manufacturer, exact model, and component compatibility must be confirmed before production sale.",
     "specifications": {
@@ -964,7 +964,7 @@ const products = [
     "category": "Gaming PCs",
     "price": 159999,
     "images": [
-      "https://res.cloudinary.com/cm0zg2bc/image/upload/v1790958993/Titan_Gaming_PC.png"
+      "https://www.hp.com/wcsstore/hpusstore/Treatment/rc3/FY26Q1-omen-8302/atf-2.png"
     ],
     "description": "VISIONFORGE catalogue demo listing. Ryzen 9 class CPU, high-end RTX-class graphics, 32GB DDR5, 2TB NVMe. Final manufacturer, exact model, and component compatibility must be confirmed before production sale.",
     "specifications": {
@@ -1006,7 +1006,7 @@ const products = [
     "category": "Gaming PCs",
     "price": 64999,
     "images": [
-      "https://res.cloudinary.com/cm0zg2bc/image/upload/v1790958993/Titan_Gaming_PC.png"
+      "https://jp.ext.hp.com/content/dam/jp-ext-hp-com/jp/ja/ec/gaming/personal/omen_25l_intel/images/move_top_full.jpg"
     ],
     "description": "VISIONFORGE catalogue demo listing. Ryzen 5 class CPU, entry RTX-class graphics, 16GB DDR4, 512GB SSD. Final manufacturer, exact model, and component compatibility must be confirmed before production sale.",
     "specifications": {

@@ -1,17 +1,19 @@
 
 import { Link } from "react-router-dom";
 import { useCart } from "../../context/CartContext.jsx";
-import catalogueProducts from "../../data/products.js";
+import { useInventory } from "../../context/InventoryContext.jsx";
+import { getProductPlaceholder } from "../../utils/productImage.js";
 
 function FeaturedProducts() {
   const { addToCart } = useCart();
+  const { products: catalogueProducts, loading: inventoryLoading } = useInventory();
 
   const featuredProductIds = [1, 5, 18, 20];
   const products = featuredProductIds
     .map((id) => {
       const product = catalogueProducts.find((item) => item.id === id);
       return product
-        ? { ...product, image: product.images?.[0] || product.image || "" }
+        ? { ...product, image: product.images?.[0] || product.image || getProductPlaceholder(product.category) }
         : null;
     })
     .filter(Boolean);
@@ -50,6 +52,10 @@ function FeaturedProducts() {
                     src={product.image}
                     alt={product.name}
                     loading="lazy"
+                    onError={(event) => {
+                      event.currentTarget.onerror = null;
+                      event.currentTarget.src = getProductPlaceholder(product.category);
+                    }}
                   />
                 </div>
 
@@ -74,9 +80,10 @@ function FeaturedProducts() {
                 <div className="product-bottom">
                   <button
                     type="button"
+                    disabled={inventoryLoading || product.stock == null || product.stock <= 0}
                     onClick={() => handleAddToCart(product)}
                   >
-                    Add to Cart
+                    {inventoryLoading ? "Checking Stock…" : product.stock == null ? "Stock Unavailable" : product.stock > 0 ? "Add to Cart" : "Sold Out"}
                   </button>
                 </div>
               </div>

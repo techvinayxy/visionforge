@@ -3,8 +3,10 @@ import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useCart } from "../context/CartContext";
 import Toast from "../components/common/Toast";
+import { useInventory } from "../context/InventoryContext.jsx";
 
 function Cart() {
+  const { loading: inventoryLoading } = useInventory();
   const {
     cartItems = [],
     cartCount = 0,
@@ -130,9 +132,9 @@ function Cart() {
       item.stock !== null &&
       item.stock !== "";
     const parsedStock = Number(item.stock);
-    const maxStock = hasStockLimit && Number.isFinite(parsedStock)
+    const maxStock = item.inventoryConfigured && hasStockLimit && Number.isFinite(parsedStock)
       ? Math.min(99, Math.max(0, Math.floor(parsedStock)))
-      : 99;
+      : 0;
     const image = item.images?.[0] || item.image || "";
 
     return (
@@ -163,6 +165,7 @@ function Cart() {
           </Link>
 
           <p className="cart-item-price">{formatPrice(price)}</p>
+          <p className="cart-item-stock" role="status">{inventoryLoading ? "Checking live stock…" : !item.inventoryConfigured ? "Stock unavailable — please refresh later" : parsedStock > 0 ? `${parsedStock} available` : "Currently out of stock"}</p>
 
           <div className="cart-item-actions">
             <div

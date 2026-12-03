@@ -922,7 +922,10 @@ const products = [
     "category": "Gaming PCs",
     "price": 94999,
     "images": [
-      "https://www.hp.com/content/dam/sites/omen/worldwide/desktops/omen-35l-amd-nvidia/35l_geforce_rtx%402x.png"
+      "https://www.hp.com/content/dam/sites/omen/worldwide/desktops/omen-35l-amd-nvidia/35l_geforce_rtx%402x.png",
+      "https://res.cloudinary.com/cm0zg2bc/image/upload/v1796296571/maxresdefault.jpg",
+      "https://res.cloudinary.com/cm0zg2bc/image/upload/v1796296678/OMEN_35L_Gaming_Desktop_Video.avif",
+      "https://res.cloudinary.com/cm0zg2bc/image/upload/v1796297512/hp-omen-35l-3.avif"
     ],
     "description": "VISIONFORGE catalogue demo listing. Ryzen 5 class CPU, RTX-class graphics, 16GB DDR5, 1TB NVMe. Final manufacturer, exact model, and component compatibility must be confirmed before production sale.",
     "specifications": {

@@ -1,5 +1,6 @@
 import { useLayoutEffect } from "react";
-import { Routes, Route, useLocation } from "react-router-dom";
+import { Routes, Route, useLocation, Navigate } from "react-router-dom";
+import { useAuth } from "./context/AuthContext";
 
 import Navbar from "./components/common/Navbar";
 import Footer from "./components/common/Footer";
@@ -21,6 +22,16 @@ import Wishlist from "./pages/Wishlist.jsx";
 import Assistant from "./pages/Assistant.jsx";
 import Checkout from "./pages/Checkout.jsx";
 import Orders from "./pages/Orders.jsx";
+
+function RequireCustomerLogin({ children }) {
+  const { isAuthenticated } = useAuth();
+
+  if (!isAuthenticated) {
+    return <Navigate to="/login?redirect=%2Fcheckout" replace />;
+  }
+
+  return children;
+}
 
 function App() {
   const location = useLocation();
@@ -46,7 +57,7 @@ function App() {
         <Route path="/products" element={<Products />} />
         <Route path="/products/:id" element={<ProductDetails />} />
         <Route path="/cart" element={<Cart />} />
-        <Route path="/checkout" element={<Checkout />} />
+        <Route path="/checkout" element={<RequireCustomerLogin><Checkout /></RequireCustomerLogin>} />
         <Route path="/orders" element={<Orders />} />
         <Route path="/orders/:orderId" element={<Orders detail />} />
         <Route path="/wishlist" element={<Wishlist />} />

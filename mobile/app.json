@@ -1,0 +1,28 @@
+{
+  "expo": {
+    "name": "VISIONFORGE",
+    "slug": "visionforge-mobile",
+    "version": "1.0.1",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "scheme": "visionforge",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.visionforge.marketplace"
+    },
+    "android": {
+      "package": "com.visionforge.marketplace",
+      "versionCode": 2,
+      "edgeToEdgeEnabled": false,
+      "adaptiveIcon": {
+        "backgroundColor": "#0f1115"
+      }
+    },
+    "splash": {
+      "backgroundColor": "#0f1115"
+    },
+    "assetBundlePatterns": [
+      "**/*"
+    ]
+  }
+}

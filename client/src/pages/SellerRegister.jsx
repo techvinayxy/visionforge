@@ -15,6 +15,16 @@ const initialForm = {
   phone: "",
   businessType: "Retailer",
   address: "",
+  legalBusinessName: "",
+  registrationType: "Sole proprietorship",
+  registrationNumber: "",
+  gstin: "",
+  productCategories: "",
+  yearsInBusiness: "0",
+  warehouseAddress: "",
+  returnPolicy: "",
+  supportContact: "",
+  proofDocumentUrl: "",
   website: "",
   description: "",
 };
@@ -124,6 +134,43 @@ function SellerRegister() {
               <label className="auth-field">Business address
                 <textarea name="address" value={form.address} onChange={handleChange} rows={3} maxLength={500} required placeholder="Shop / office address, city, state, PIN code" />
               </label>
+              <label className="auth-field">Legal business name
+                <input name="legalBusinessName" value={form.legalBusinessName} onChange={handleChange} maxLength={150} required placeholder="Name on your business registration" />
+              </label>
+              <div className="auth-field-row">
+                <label className="auth-field">Business registration type
+                  <select name="registrationType" value={form.registrationType} onChange={handleChange} required>
+                    <option>Sole proprietorship</option><option>Partnership</option><option>LLP</option><option>Private limited</option><option>Public limited</option><option>Individual</option><option>Other</option>
+                  </select>
+                </label>
+                <label className="auth-field">Registration number (if applicable)
+                  <input name="registrationNumber" value={form.registrationNumber} onChange={handleChange} maxLength={80} placeholder="Registration / incorporation number" />
+                </label>
+              </div>
+              <div className="auth-field-row">
+                <label className="auth-field">GSTIN (if applicable)
+                  <input name="gstin" value={form.gstin} onChange={handleChange} maxLength={15} placeholder="15-character GSTIN" />
+                </label>
+                <label className="auth-field">Years in business
+                  <input type="number" name="yearsInBusiness" value={form.yearsInBusiness} onChange={handleChange} min="0" max="100" required />
+                </label>
+              </div>
+              <label className="auth-field">Product categories you will sell
+                <input name="productCategories" value={form.productCategories} onChange={handleChange} maxLength={500} required placeholder="Gaming PCs, components, laptops..." />
+              </label>
+              <label className="auth-field">Warehouse / dispatch address
+                <textarea name="warehouseAddress" value={form.warehouseAddress} onChange={handleChange} rows={2} maxLength={500} required placeholder="Pickup and dispatch location" />
+              </label>
+              <label className="auth-field">Return / replacement policy
+                <textarea name="returnPolicy" value={form.returnPolicy} onChange={handleChange} rows={3} maxLength={1500} required placeholder="Describe your return and replacement process" />
+              </label>
+              <label className="auth-field">Customer support contact
+                <input name="supportContact" value={form.supportContact} onChange={handleChange} maxLength={120} required placeholder="Support phone or email" />
+              </label>
+              <label className="auth-field">Business proof document link (optional)
+                <input type="url" name="proofDocumentUrl" value={form.proofDocumentUrl} onChange={handleChange} maxLength={1000} placeholder="Private Drive / document link" />
+              </label>
+              <p className="auth-terms">Only share a document link that is restricted to people you trust. Do not submit PAN, bank account details, or passwords.</p>
               <label className="auth-field">Website (optional)
                 <input type="url" name="website" value={form.website} onChange={handleChange} maxLength={300} placeholder="https://yourstore.com" />
               </label>

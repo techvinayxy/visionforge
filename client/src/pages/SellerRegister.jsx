@@ -64,7 +64,7 @@ function SellerRegister() {
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.message || "Unable to submit your seller application.");
-      setNotice(data.message || "Application submitted. Our team will review it.");
+      setNotice((data.message || "Application submitted. Our team will review it.") + (data.emailSent === false ? " However, the confirmation email could not be sent. Please contact support if you do not receive an update." : " A confirmation email has been sent to your business email."));
       setForm(initialForm);
     } catch (err) {
       setError(err.message || "Unable to connect to the server. Please try again.");

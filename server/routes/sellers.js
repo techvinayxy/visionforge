@@ -341,11 +341,23 @@ router.patch("/review/:id", requireSellerReviewer, async (req, res) => {
       return res.status(400).json({ message: "Please provide a rejection reason (maximum 1000 characters)." });
     }
 
+    // Category eligibility is checked once as part of the seller application decision.
+    // Product moderation later checks listing quality/policy, not seller category eligibility.
+    const pendingApplication = await SellerApplication.findOne({ _id: id, status: "pending" })
+      .select("productCategories")
+      .lean();
+    const approvedCategories = status === "approved"
+      ? parseMarketplaceCategories(pendingApplication?.productCategories)
+      : [];
+    if (status === "approved" && (!approvedCategories.length || approvedCategories.some((category) => !MARKETPLACE_CATEGORIES.includes(category)))) {
+      return res.status(400).json({ message: "This application has invalid marketplace categories. Ask the seller to correct the application before approval." });
+    }
+
     // Only pending applications can be reviewed. This prevents a later request
     // from silently reversing a decision already recorded for the application.
     const application = await SellerApplication.findOneAndUpdate(
       { _id: id, status: "pending" },
-      { $set: { status, reviewerNote, approvedCategories: status === "approved" ? parseMarketplaceCategories((await SellerApplication.findById(id).select("productCategories").lean())?.productCategories) : [], reviewedAt: new Date() } },
+      { $set: { status, reviewerNote, approvedCategories, reviewedAt: new Date() } },
       { new: true, runValidators: true }
     )
       .select("ownerName businessName email phone businessType address legalBusinessName registrationType registrationNumber gstin productCategories approvedCategories yearsInBusiness warehouseAddress returnPolicy supportContact proofDocument website description reviewerNote status createdAt reviewedAt")

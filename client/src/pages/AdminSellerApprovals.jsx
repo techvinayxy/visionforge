@@ -55,6 +55,10 @@ function AdminSellerApprovals() {
 
   async function reviewApplication(application, status) {
     const action = status === "approved" ? "approve" : "reject";
+    const reviewerNote = status === "rejected"
+      ? (window.prompt("Enter the reason for rejecting this application:") || "").trim()
+      : "";
+    if (status === "rejected" && !reviewerNote) return;
     const confirmed = window.confirm(`${action === "approve" ? "Approve" : "Reject"} the seller application for ${application.businessName}?`);
     if (!confirmed) return;
 
@@ -68,12 +72,12 @@ function AdminSellerApprovals() {
           "Content-Type": "application/json",
           Authorization: `Bearer ${secret}`,
         },
-        body: JSON.stringify({ status }),
+        body: JSON.stringify({ status, reviewerNote }),
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.message || `Unable to ${action} this application.`);
       setApplications((current) => current.filter((item) => item._id !== application._id));
-      setNotice(`${application.businessName}: ${data.message || `Application ${status}.`}`);
+      setNotice(`${application.businessName}: ${data.message || `Application ${status}.`} ${data.emailSent === false ? "Email could not be sent; check the backend email configuration." : "Notification email sent."}`);
     } catch (err) {
       setError(err.message || `Unable to ${action} this application.`);
     } finally {

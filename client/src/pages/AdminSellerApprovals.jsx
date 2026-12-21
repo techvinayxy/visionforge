@@ -87,6 +87,12 @@ function AdminSellerApprovals() {
 
   async function openProofDocument(application) {
     setError("");
+    const documentWindow = window.open("about:blank", "_blank");
+    if (!documentWindow) {
+      setError("Allow pop-ups for this site to preview the proof document.");
+      return;
+    }
+    documentWindow.opener = null;
     try {
       const response = await fetch(`${API_BASE_URL}/api/sellers/review/${application._id}/document`, {
         headers: { Authorization: `Bearer ${secret}` },
@@ -97,10 +103,10 @@ function AdminSellerApprovals() {
         throw new Error(data.message || "Unable to open the proof document.");
       }
       const fileUrl = URL.createObjectURL(await response.blob());
-      const opened = window.open(fileUrl, "_blank", "noopener,noreferrer");
-      if (!opened) setNotice("Your browser blocked the document window. Allow pop-ups and try again.");
+      documentWindow.location.href = fileUrl;
       window.setTimeout(() => URL.revokeObjectURL(fileUrl), 60000);
     } catch (err) {
+      documentWindow.close();
       setError(err.message || "Unable to open the proof document.");
     }
   }

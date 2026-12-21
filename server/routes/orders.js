@@ -4,6 +4,7 @@ const jwt = require("jsonwebtoken");
 const User = require("../models/User");
 const Order = require("../models/Order");
 const StockInventory = require("../models/StockInventory");
+const SellerProduct = require("../models/SellerProduct");
 
 const router = express.Router();
 const cataloguePromise = import("../../shared/catalogue.mjs").then(({ default: products }) => products);
@@ -85,10 +86,10 @@ router.post("/", async (req, res) => {
 
     const quantities = new Map();
     for (const item of rawItems) {
-      const productId = Number(item?.productId);
+      const productId = String(item?.productId ?? "").trim();
       const quantity = Number(item?.quantity);
-      if (!Number.isSafeInteger(productId) || productId < 1 ||
-          !Number.isSafeInteger(quantity) || quantity < 1 || quantity > 99) {
+      const validId = /^[1-9]\d*$/.test(productId) || /^seller_[a-f\d]{24}$/i.test(productId);
+      if (!validId || !Number.isSafeInteger(quantity) || quantity < 1 || quantity > 99) {
         return res.status(400).json({ message: "One or more cart items are invalid. Please refresh your cart." });
       }
       quantities.set(productId, (quantities.get(productId) || 0) + quantity);
@@ -98,10 +99,13 @@ router.post("/", async (req, res) => {
     }
 
     const catalogue = await cataloguePromise;
-    const productsById = new Map(catalogue.map((product) => [Number(product.id), product]));
+    const productsById = new Map(catalogue.map((product) => [String(product.id), product]));
     const items = [];
     for (const [productId, quantity] of quantities) {
-      const product = productsById.get(productId);
+      let product = productsById.get(productId);
+      if (!product && productId.startsWith("seller_")) {
+        product = await SellerProduct.findOne({ _id: productId.slice(7), status: "approved" }).lean();
+      }
       if (!product) return res.status(400).json({ message: "A product in your cart is no longer available." });
       const unitPrice = Number(product.price);
       if (!Number.isSafeInteger(unitPrice) || unitPrice < 0) {
@@ -134,21 +138,34 @@ router.post("/", async (req, res) => {
       // Each decrement is conditional and atomic. The transaction makes all
       // product reservations and the order record succeed or roll back together.
       for (const item of items) {
-        const reserved = await StockInventory.findOneAndUpdate(
-          { productId: item.productId, stock: { $gte: item.quantity } },
-          { $inc: { stock: -item.quantity } },
-          { new: true, session }
-        );
-        if (!reserved) {
-          const current = await StockInventory.findOne({ productId: item.productId }).session(session).lean();
-          if (!current) {
-            const error = new Error("Stock is not configured for one of the products. Please contact support.");
+        if (item.productId.startsWith("seller_")) {
+          const reserved = await SellerProduct.findOneAndUpdate(
+            { _id: item.productId.slice(7), status: "approved", stock: { $gte: item.quantity } },
+            { $inc: { stock: -item.quantity } },
+            { new: true, session }
+          );
+          if (!reserved) {
+            const current = await SellerProduct.findOne({ _id: item.productId.slice(7), status: "approved" }).session(session).lean();
+            const error = new Error(current
+              ? `${item.name} has only ${current.stock} item(s) available. Please update your cart.`
+              : "A seller product is no longer available.");
             error.statusCode = 409;
             throw error;
           }
-          const error = new Error(`${item.name} has only ${current.stock} item(s) available. Please update your cart.`);
-          error.statusCode = 409;
-          throw error;
+        } else {
+          const reserved = await StockInventory.findOneAndUpdate(
+            { productId: Number(item.productId), stock: { $gte: item.quantity } },
+            { $inc: { stock: -item.quantity } },
+            { new: true, session }
+          );
+          if (!reserved) {
+            const current = await StockInventory.findOne({ productId: Number(item.productId) }).session(session).lean();
+            const error = new Error(current
+              ? `${item.name} has only ${current.stock} item(s) available. Please update your cart.`
+              : "Stock is not configured for one of the products. Please contact support.");
+            error.statusCode = 409;
+            throw error;
+          }
         }
       }
 
@@ -223,15 +240,28 @@ router.post("/:orderId/cancel", async (req, res) => {
 
       if (order.stockReserved) {
         for (const item of order.items) {
-          const restored = await StockInventory.updateOne(
-            { productId: item.productId },
-            { $inc: { stock: item.quantity } },
-            { session }
-          );
-          if (restored.matchedCount !== 1) {
-            const error = new Error("Unable to release reserved stock. Please contact support.");
-            error.statusCode = 503;
-            throw error;
+          if (String(item.productId).startsWith("seller_")) {
+            const restored = await SellerProduct.updateOne(
+              { _id: String(item.productId).slice(7) },
+              { $inc: { stock: item.quantity } },
+              { session }
+            );
+            if (restored.matchedCount !== 1) {
+              const error = new Error("Unable to release seller product stock. Please contact support.");
+              error.statusCode = 503;
+              throw error;
+            }
+          } else {
+            const restored = await StockInventory.updateOne(
+              { productId: Number(item.productId) },
+              { $inc: { stock: item.quantity } },
+              { session }
+            );
+            if (restored.matchedCount !== 1) {
+              const error = new Error("Unable to release reserved stock. Please contact support.");
+              error.statusCode = 503;
+              throw error;
+            }
           }
         }
         order.stockReserved = false;

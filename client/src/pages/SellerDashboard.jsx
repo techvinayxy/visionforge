@@ -99,6 +99,7 @@ function SellerDashboard() {
     try {
       const payload = {
         ...form,
+        category: allowedProductCategories.includes(form.category) ? form.category : allowedProductCategories[0],
         price: Number(form.price),
         stock: Number(form.stock),
         images: form.images.split("\n").map((url) => url.trim()).filter(Boolean),

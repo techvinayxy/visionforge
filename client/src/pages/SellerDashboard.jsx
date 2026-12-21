@@ -9,6 +9,7 @@ const API_BASE_URL = (
 
 const emptyForm = { name: "", category: "Gaming PCs", description: "", price: "", stock: "0", images: "" };
 const categories = ["Gaming PCs", "Graphics Cards", "Processors", "Motherboards", "RAM", "Storage", "Laptops", "Mobiles", "Accessories"];
+const categoryGroup = (category) => ["Graphics Cards", "Processors", "Motherboards", "RAM", "Storage"].includes(category) ? "PC components" : category;
 
 function SellerDashboard() {
   const navigate = useNavigate();
@@ -140,6 +141,7 @@ function SellerDashboard() {
   }
 
   const count = (status) => products.filter((product) => product.status === status).length;
+  const allowedProductCategories = categories.filter((category) => (seller?.approvedCategories || []).includes(categoryGroup(category)));
 
   return (
     <main className="auth-page seller-dashboard-page">
@@ -171,17 +173,18 @@ function SellerDashboard() {
             <div><p className="auth-eyebrow">{editingId ? "UPDATE LISTING" : "NEW LISTING"}</p><h2>{editingId ? "Edit product" : "Add a product"}</h2></div>
             {editingId && <button type="button" className="seller-secondary-button" onClick={resetForm}>Cancel edit</button>}
           </div>
-          <p className="seller-dashboard-help">Every new or edited listing is reviewed by VISIONFORGE before it appears in the public marketplace.</p>
+          <p className="seller-dashboard-help">Your seller application category approval is already complete. Product listings still go through a separate quality and policy review before appearing in the marketplace.</p>
+          <p className="seller-dashboard-help">Approved categories: {(seller?.approvedCategories || []).join(", ") || "No categories assigned — contact VISIONFORGE support."}</p>
           <form className="seller-product-form" onSubmit={submitProduct}>
             <label className="auth-field">Product name<input required maxLength={160} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Enter product name" /></label>
             <div className="seller-product-form-grid">
-              <label className="auth-field">Category<select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}>{categories.map((category) => <option key={category}>{category}</option>)}</select></label>
+              <label className="auth-field">Category<select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}>{allowedProductCategories.map((category) => <option key={category}>{category}</option>)}</select></label>
               <label className="auth-field">Price (₹)<input required type="number" min="1" step="1" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} placeholder="Product price" /></label>
               <label className="auth-field">Available stock<input required type="number" min="0" step="1" value={form.stock} onChange={(e) => setForm({ ...form, stock: e.target.value })} /></label>
             </div>
             <label className="auth-field">Description<textarea required rows={4} maxLength={3000} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="Describe the product and its key features" /></label>
             <label className="auth-field">Image URLs (one per line, up to 8)<textarea rows={3} value={form.images} onChange={(e) => setForm({ ...form, images: e.target.value })} placeholder="https://..." /></label>
-            <button className="auth-submit" type="submit" disabled={loading}>{loading ? "Saving..." : editingId ? "Save and resubmit for review" : "Submit product for approval"}</button>
+            <button className="auth-submit" type="submit" disabled={loading || allowedProductCategories.length === 0}>{loading ? "Saving..." : editingId ? "Save and resubmit for review" : "Submit product for approval"}</button>
           </form>
         </section>
 

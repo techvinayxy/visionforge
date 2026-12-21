@@ -38,8 +38,16 @@ export function InventoryProvider({ children }) {
           };
         }
       }
+      const approvedSellerProducts = Array.isArray(sellerResult.products) ? sellerResult.products : [];
+      for (const product of approvedSellerProducts) {
+        const id = String(product.id || "");
+        const stock = Number(product.stock);
+        if (id.startsWith("seller_") && Number.isSafeInteger(stock) && stock >= 0) {
+          nextInventory[id] = { stock, productName: product.name || "", updatedAt: product.updatedAt || null };
+        }
+      }
       setInventoryById(nextInventory);
-      setSellerProducts(Array.isArray(sellerResult.products) ? sellerResult.products : []);
+      setSellerProducts(approvedSellerProducts);
       return nextInventory;
     } catch (requestError) {
       setError(requestError.message || "Unable to load live stock.");

@@ -24,7 +24,7 @@ const initialForm = {
   warehouseAddress: "",
   returnPolicy: "",
   supportContact: "",
-  proofDocumentUrl: "",
+  proofDocument: null,
   website: "",
   description: "",
 };
@@ -38,6 +38,35 @@ function SellerRegister() {
   function handleChange(event) {
     const { name, value } = event.target;
     setForm((current) => ({ ...current, [name]: value }));
+  }
+
+  function handleProofChange(event) {
+    const file = event.target.files?.[0];
+    if (!file) {
+      setForm((current) => ({ ...current, proofDocument: null }));
+      return;
+    }
+    const allowedTypes = ["application/pdf", "image/jpeg", "image/png"];
+    if (!allowedTypes.includes(file.type)) {
+      setError("Business proof must be a PDF, JPG, or PNG file.");
+      event.target.value = "";
+      return;
+    }
+    if (file.size > 3 * 1024 * 1024) {
+      setError("Business proof must be no larger than 3 MB.");
+      event.target.value = "";
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      setError("");
+      setForm((current) => ({
+        ...current,
+        proofDocument: { fileName: file.name, mimeType: file.type, data: reader.result },
+      }));
+    };
+    reader.onerror = () => setError("Unable to read this document. Please try another file.");
+    reader.readAsDataURL(file);
   }
 
   async function handleSubmit(event) {
@@ -167,10 +196,11 @@ function SellerRegister() {
               <label className="auth-field">Customer support contact
                 <input name="supportContact" value={form.supportContact} onChange={handleChange} maxLength={120} required placeholder="Support phone or email" />
               </label>
-              <label className="auth-field">Business proof document link (optional)
-                <input type="url" name="proofDocumentUrl" value={form.proofDocumentUrl} onChange={handleChange} maxLength={1000} placeholder="Private Drive / document link" />
+              <label className="auth-field">Business proof document (optional, PDF/JPG/PNG, max 3 MB)
+                <input type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" onChange={handleProofChange} />
+                {form.proofDocument && <span className="auth-terms">Selected: {form.proofDocument.fileName}</span>}
               </label>
-              <p className="auth-terms">Only share a document link that is restricted to people you trust. Do not submit PAN, bank account details, or passwords.</p>
+              <p className="auth-terms">Documents are stored in the private application database and are visible only to authorized reviewers. Do not upload PAN, bank account details, or passwords.</p>
               <label className="auth-field">Website (optional)
                 <input type="url" name="website" value={form.website} onChange={handleChange} maxLength={300} placeholder="https://yourstore.com" />
               </label>

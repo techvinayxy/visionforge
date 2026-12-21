@@ -94,12 +94,13 @@ router.post("/apply", async (req, res) => {
       return res.status(400).json({ message: "Please provide valid details. Password must be at least 8 characters." });
     }
 
-    if (website) {
+    for (const [field, value] of [["website", website], ["proof document link", proofDocumentUrl]]) {
+      if (!value) continue;
       try {
-        const parsedWebsite = new URL(website);
-        if (!["http:", "https:"].includes(parsedWebsite.protocol)) throw new Error("Invalid protocol");
+        const parsedUrl = new URL(value);
+        if (!["http:", "https:"].includes(parsedUrl.protocol)) throw new Error("Invalid protocol");
       } catch {
-        return res.status(400).json({ message: "Please enter a valid website URL beginning with https:// or http://." });
+        return res.status(400).json({ message: "Please enter a valid " + field + " beginning with https:// or http://." });
       }
     }
 

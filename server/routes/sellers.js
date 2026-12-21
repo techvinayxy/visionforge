@@ -291,6 +291,29 @@ router.get("/review/pending", requireSellerReviewer, async (_req, res) => {
   }
 });
 
+router.get("/review/:id/document", requireSellerReviewer, async (req, res) => {
+  try {
+    if (!/^[a-f\\d]{24}$/i.test(req.params.id)) {
+      return res.status(400).json({ message: "A valid seller application ID is required." });
+    }
+    const application = await SellerApplication.findById(req.params.id).select("proofDocument").lean();
+    if (!application || !application.proofDocument?.fileId) {
+      return res.status(404).json({ message: "No proof document was uploaded for this application." });
+    }
+    const bucket = new mongoose.mongo.GridFSBucket(mongoose.connection.db, { bucketName: "sellerProofs" });
+    const file = await bucket.find({ _id: application.proofDocument.fileId }).next();
+    if (!file) return res.status(404).json({ message: "The proof document could not be found." });
+    const mimeType = ["application/pdf", "image/jpeg", "image/png"].includes(file.contentType) ? file.contentType : "application/octet-stream";
+    res.setHeader("Content-Type", mimeType);
+    res.setHeader("Content-Disposition", 'inline; filename="seller-proof-' + req.params.id + '"');
+    res.setHeader("Cache-Control", "no-store, private");
+    return bucket.openDownloadStream(file._id).pipe(res);
+  } catch (error) {
+    console.error("Seller proof download failed:", error.message);
+    return res.status(500).json({ message: "Unable to open the proof document right now." });
+  }
+});
+
 router.patch("/review/:id", requireSellerReviewer, async (req, res) => {
   try {
     const { id } = req.params;

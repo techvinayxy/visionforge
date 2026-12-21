@@ -3,6 +3,7 @@ const crypto = require("crypto");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const SellerApplication = require("../models/SellerApplication");
+const { sendTransactionalEmail, sellerEmailTemplate } = require("../utils/sellerEmail");
 
 const router = express.Router();
 
@@ -57,6 +58,17 @@ router.post("/apply", async (req, res) => {
     const address = typeof body.address === "string" ? body.address.trim() : "";
     const website = typeof body.website === "string" ? body.website.trim() : "";
     const description = typeof body.description === "string" ? body.description.trim() : "";
+    const legalBusinessName = typeof body.legalBusinessName === "string" ? body.legalBusinessName.trim() : "";
+    const registrationType = typeof body.registrationType === "string" ? body.registrationType : "";
+    const registrationNumber = typeof body.registrationNumber === "string" ? body.registrationNumber.trim() : "";
+    const gstin = typeof body.gstin === "string" ? body.gstin.trim().toUpperCase() : "";
+    const productCategories = typeof body.productCategories === "string" ? body.productCategories.trim() : "";
+    const yearsInBusiness = Number(body.yearsInBusiness);
+    const warehouseAddress = typeof body.warehouseAddress === "string" ? body.warehouseAddress.trim() : "";
+    const returnPolicy = typeof body.returnPolicy === "string" ? body.returnPolicy.trim() : "";
+    const supportContact = typeof body.supportContact === "string" ? body.supportContact.trim() : "";
+    const proofDocumentUrl = typeof body.proofDocumentUrl === "string" ? body.proofDocumentUrl.trim() : "";
+    const allowedRegistrationTypes = ["Sole proprietorship", "Partnership", "LLP", "Private limited", "Public limited", "Individual", "Other"];
     const allowedTypes = ["Retailer", "Manufacturer / Brand", "Distributor / Wholesaler", "Individual seller", "Other"];
 
     if (
@@ -67,6 +79,16 @@ router.post("/apply", async (req, res) => {
       !phone || phone.length < 7 || phone.length > 20 ||
       !allowedTypes.includes(businessType) ||
       !address || address.length > 500 ||
+      !legalBusinessName || legalBusinessName.length > 150 ||
+      !allowedRegistrationTypes.includes(registrationType) ||
+      registrationNumber.length > 80 ||
+      (gstin && !/^[0-9A-Z]{15}$/.test(gstin)) ||
+      !productCategories || productCategories.length > 500 ||
+      !Number.isFinite(yearsInBusiness) || yearsInBusiness < 0 || yearsInBusiness > 100 ||
+      !warehouseAddress || warehouseAddress.length > 500 ||
+      !returnPolicy || returnPolicy.length > 1500 ||
+      !supportContact || supportContact.length > 120 ||
+      proofDocumentUrl.length > 1000 ||
       website.length > 300 || description.length > 1000
     ) {
       return res.status(400).json({ message: "Please provide valid details. Password must be at least 8 characters." });
@@ -88,12 +110,31 @@ router.post("/apply", async (req, res) => {
 
     const passwordHash = await bcrypt.hash(password, 12);
     await SellerApplication.create({
-      ownerName, businessName, email, passwordHash, phone, businessType, address, website, description,
+      ownerName, businessName, email, passwordHash, phone, businessType, address,
+      legalBusinessName, registrationType, registrationNumber, gstin, productCategories,
+      yearsInBusiness, warehouseAddress, returnPolicy, supportContact, proofDocumentUrl, website, description,
     });
 
+    let emailSent = true;
+    try {
+      const subject = "We received your VISIONFORGE seller application";
+      const text = "Hello " + ownerName + ",\n\nYour seller application for " + businessName + " has been received and is currently under review. Our team will contact you when the review is complete.\n\nVISIONFORGE\nBuild. Power. Create.";
+      const html = sellerEmailTemplate({
+        title: "Your application is under review",
+        greeting: ownerName,
+        message: "We have successfully received your seller application for <strong>" + businessName + "</strong>. Its current status is <strong>Under review</strong>. Our team will verify the information and contact you when a decision is made.",
+        details: "Application status: <strong>Under review</strong>",
+      });
+      await sendTransactionalEmail({ to: email, subject, text, html });
+    } catch (emailError) {
+      emailSent = false;
+      console.error("Seller application confirmation email failed:", emailError.message);
+    }
+
     return res.status(201).json({
-      message: "Seller application submitted successfully. You can log in after your application is approved.",
+      message: "Your seller application has been received and is currently under review.",
       status: "pending",
+      emailSent,
     });
   } catch (error) {
     if (error.code === 11000) return res.status(409).json({ message: "A seller application already exists for this email." });
@@ -188,7 +229,7 @@ router.get("/me", async (req, res) => {
 router.get("/review/pending", requireSellerReviewer, async (_req, res) => {
   try {
     const applications = await SellerApplication.find({ status: "pending" })
-      .select("ownerName businessName email phone businessType address website description status createdAt")
+      .select("ownerName businessName email phone businessType address legalBusinessName registrationType registrationNumber gstin productCategories yearsInBusiness warehouseAddress returnPolicy supportContact proofDocumentUrl website description status createdAt")
       .sort({ createdAt: 1 })
       .lean();
 

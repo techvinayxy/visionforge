@@ -127,7 +127,7 @@ function AdminSellerApprovals() {
           <div>
             <p className="admin-review-eyebrow">VISIONFORGE CONTROL CENTER</p>
             <h1>Seller applications</h1>
-            <p>Review business applications before granting seller access.</p>
+            <p>Review business details and requested VISIONFORGE marketplace categories before granting seller access.</p>
           </div>
           {authenticated && (
             <div className="admin-review-header-actions">
@@ -200,7 +200,7 @@ function AdminSellerApprovals() {
                       <div><span>Registration number</span><strong>{application.registrationNumber || "Not provided"}</strong></div>
                       <div><span>GSTIN</span><strong>{application.gstin || "Not provided"}</strong></div>
                       <div><span>Years in business</span><strong>{application.yearsInBusiness ?? "Not provided"}</strong></div>
-                      <div><span>Product categories</span><strong>{application.productCategories || "Not provided"}</strong></div>
+                      <div><span>Marketplace category eligibility · check at application approval</span><strong>{application.productCategories || "Not provided"}</strong><small>Approved seller access will be limited to these categories. Product reviews will not repeat this eligibility check.</small></div>
                       <div className="admin-review-address"><span>Warehouse / dispatch address</span><strong>{application.warehouseAddress || "Not provided"}</strong></div>
                       <div className="admin-review-description"><span>Return / replacement policy</span><p>{application.returnPolicy || "Not provided"}</p></div>
                       <div><span>Customer support contact</span><strong>{application.supportContact || "Not provided"}</strong></div>

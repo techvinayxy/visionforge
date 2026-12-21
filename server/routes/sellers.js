@@ -148,7 +148,7 @@ router.post("/apply", async (req, res) => {
         const bucket = new mongoose.mongo.GridFSBucket(mongoose.connection.db, { bucketName: "sellerProofs" });
         const upload = bucket.openUploadStream(proofFileName || "business-proof", {
           contentType: proofMimeType,
-          metadata: { applicationId: application._id.toString() },
+          metadata: { applicationId: application._id.toString(), mimeType: proofMimeType },
         });
         await new Promise((resolve, reject) => {
           upload.once("finish", resolve);
@@ -303,7 +303,8 @@ router.get("/review/:id/document", requireSellerReviewer, async (req, res) => {
     const bucket = new mongoose.mongo.GridFSBucket(mongoose.connection.db, { bucketName: "sellerProofs" });
     const file = await bucket.find({ _id: application.proofDocument.fileId }).next();
     if (!file) return res.status(404).json({ message: "The proof document could not be found." });
-    const mimeType = ["application/pdf", "image/jpeg", "image/png"].includes(file.contentType) ? file.contentType : "application/octet-stream";
+    const storedMimeType = file.contentType || file.metadata?.mimeType;
+    const mimeType = ["application/pdf", "image/jpeg", "image/png"].includes(storedMimeType) ? storedMimeType : "application/octet-stream";
     res.setHeader("Content-Type", mimeType);
     res.setHeader("Content-Disposition", 'inline; filename="seller-proof-' + req.params.id + '"');
     res.setHeader("Cache-Control", "no-store, private");

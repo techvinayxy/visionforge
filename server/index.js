@@ -63,7 +63,7 @@ app.use((req, res, next) => {
   return next();
 });
 
-app.use(express.json({ limit: "1mb" }));
+app.use(express.json({ limit: "5mb" }));
 
 // Keep basic service health observable even when MongoDB is unavailable.
 app.get("/", (_req, res) => {

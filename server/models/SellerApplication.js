@@ -18,6 +18,7 @@ const sellerApplicationSchema = new mongoose.Schema(
     registrationNumber: { type: String, trim: true, maxlength: 80, default: "" },
     gstin: { type: String, trim: true, uppercase: true, maxlength: 15, default: "" },
     productCategories: { type: String, required: true, trim: true, maxlength: 500 },
+    approvedCategories: { type: [String], enum: ["Gaming PCs", "PC components", "Laptops", "Mobiles", "Accessories"], default: [] },
     yearsInBusiness: { type: Number, required: true, min: 0, max: 100 },
     warehouseAddress: { type: String, required: true, trim: true, maxlength: 500 },
     returnPolicy: { type: String, required: true, trim: true, maxlength: 1500 },

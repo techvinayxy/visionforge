@@ -190,6 +190,73 @@ router.post("/", async (req, res) => {
   }
 });
 
+
+// Cancel an unpaid pending order and release its reserved stock exactly once.
+router.post("/:orderId/cancel", async (req, res) => {
+  if (!/^[a-f0-9]{24}$/i.test(req.params.orderId)) {
+    return res.status(400).json({ message: "A valid order ID is required." });
+  }
+
+  const session = await require("mongoose").startSession();
+  let cancelledOrder;
+  try {
+    await session.withTransaction(async () => {
+      const order = await Order.findOne({
+        _id: req.params.orderId,
+        customer: req.customer._id,
+      }).session(session);
+      if (!order) {
+        const error = new Error("Order not found.");
+        error.statusCode = 404;
+        throw error;
+      }
+
+      if (order.status === "cancelled") {
+        cancelledOrder = order;
+        return;
+      }
+      if (order.status !== "pending_payment" || order.paymentStatus !== "not_started") {
+        const error = new Error("Only unpaid pending orders can be cancelled.");
+        error.statusCode = 409;
+        throw error;
+      }
+
+      if (order.stockReserved) {
+        for (const item of order.items) {
+          const restored = await StockInventory.updateOne(
+            { productId: item.productId },
+            { $inc: { stock: item.quantity } },
+            { session }
+          );
+          if (restored.matchedCount !== 1) {
+            const error = new Error("Unable to release reserved stock. Please contact support.");
+            error.statusCode = 503;
+            throw error;
+          }
+        }
+        order.stockReserved = false;
+        order.stockReleasedAt = new Date();
+      }
+
+      order.status = "cancelled";
+      await order.save({ session });
+      cancelledOrder = order;
+    });
+
+    return res.json({
+      message: "Order cancelled. Reserved stock has been released where applicable.",
+      order: publicOrder(cancelledOrder),
+    });
+  } catch (error) {
+    console.error("Order cancellation failed:", error.message);
+    return res.status(error.statusCode || 500).json({
+      message: error.statusCode ? error.message : "Unable to cancel this order right now. Please try again.",
+    });
+  } finally {
+    await session.endSession();
+  }
+});
+
 router.get("/", async (req, res) => {
   try {
     const orders = await Order.find({ customer: req.customer._id })

@@ -1,0 +1,191 @@
+import { useCallback, useEffect, useState } from "react";
+import "../styles/AdminSellerApprovals.css";
+
+const API_BASE_URL = (
+  (import.meta.env.VITE_API_URL || "").trim() ||
+  (import.meta.env.PROD ? "https://visionforge-api.vercel.app" : "")
+).replace(/\/+$/, "");
+
+const STORAGE_KEY = "vf-admin-review-session";
+
+function AdminSellerApprovals() {
+  const [secret, setSecret] = useState(() => sessionStorage.getItem(STORAGE_KEY) || "");
+  const [authenticated, setAuthenticated] = useState(false);
+  const [applications, setApplications] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [busyId, setBusyId] = useState("");
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+
+  const loadApplications = useCallback(async (reviewSecret = secret) => {
+    setLoading(true);
+    setError("");
+    try {
+      const response = await fetch(`${API_BASE_URL}/api/sellers/review/pending`, {
+        headers: { Authorization: `Bearer ${reviewSecret}` },
+        cache: "no-store",
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.message || "Unable to load seller applications.");
+      setApplications(Array.isArray(data.applications) ? data.applications : []);
+      setAuthenticated(true);
+      sessionStorage.setItem(STORAGE_KEY, reviewSecret);
+    } catch (err) {
+      setAuthenticated(false);
+      sessionStorage.removeItem(STORAGE_KEY);
+      setError(err.message || "Unable to connect to the review service.");
+    } finally {
+      setLoading(false);
+    }
+  }, [secret]);
+
+  useEffect(() => {
+    const savedSecret = sessionStorage.getItem(STORAGE_KEY);
+    if (savedSecret) {
+      setSecret(savedSecret);
+      loadApplications(savedSecret);
+    }
+  }, [loadApplications]);
+
+  async function handleLogin(event) {
+    event.preventDefault();
+    setNotice("");
+    await loadApplications(secret.trim());
+  }
+
+  async function reviewApplication(application, status) {
+    const action = status === "approved" ? "approve" : "reject";
+    const confirmed = window.confirm(`${action === "approve" ? "Approve" : "Reject"} the seller application for ${application.businessName}?`);
+    if (!confirmed) return;
+
+    setBusyId(application._id);
+    setError("");
+    setNotice("");
+    try {
+      const response = await fetch(`${API_BASE_URL}/api/sellers/review/${application._id}`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${secret}`,
+        },
+        body: JSON.stringify({ status }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.message || `Unable to ${action} this application.`);
+      setApplications((current) => current.filter((item) => item._id !== application._id));
+      setNotice(`${application.businessName}: ${data.message || `Application ${status}.`}`);
+    } catch (err) {
+      setError(err.message || `Unable to ${action} this application.`);
+    } finally {
+      setBusyId("");
+    }
+  }
+
+  function logout() {
+    sessionStorage.removeItem(STORAGE_KEY);
+    setSecret("");
+    setAuthenticated(false);
+    setApplications([]);
+    setNotice("");
+    setError("");
+  }
+
+  return (
+    <main className="admin-review-page">
+      <section className="admin-review-shell">
+        <header className="admin-review-header">
+          <div>
+            <p className="admin-review-eyebrow">VISIONFORGE CONTROL CENTER</p>
+            <h1>Seller applications</h1>
+            <p>Review business applications before granting seller access.</p>
+          </div>
+          {authenticated && (
+            <div className="admin-review-header-actions">
+              <button type="button" onClick={() => loadApplications()}>Refresh</button>
+              <button type="button" className="admin-review-logout" onClick={logout}>Lock dashboard</button>
+            </div>
+          )}
+        </header>
+
+        {!authenticated ? (
+          <section className="admin-review-login">
+            <div className="admin-review-lock" aria-hidden="true">⌑</div>
+            <h2>Admin authorization required</h2>
+            <p>Enter the Vercel <code>SELLER_REVIEW_SECRET</code> value to access pending applications. This key is kept only in this browser tab session.</p>
+            <form onSubmit={handleLogin}>
+              <label htmlFor="review-secret">Review secret</label>
+              <input
+                id="review-secret"
+                type="password"
+                autoComplete="current-password"
+                value={secret}
+                onChange={(event) => setSecret(event.target.value)}
+                minLength={32}
+                required
+                placeholder="Paste your review secret"
+              />
+              {error && <p className="admin-review-error" role="alert">{error}</p>}
+              <button type="submit" disabled={loading || secret.trim().length < 32}>
+                {loading ? "Verifying..." : "Unlock admin dashboard"}
+              </button>
+            </form>
+            <p className="admin-review-hint">The secret is not included in the website code or saved permanently.</p>
+          </section>
+        ) : (
+          <>
+            <div className="admin-review-summary">
+              <div><span>Pending applications</span><strong>{applications.length}</strong></div>
+              <span className="admin-review-live"><i /> Connected to review API</span>
+            </div>
+            {error && <p className="admin-review-error" role="alert">{error}</p>}
+            {notice && <p className="admin-review-notice" role="status">{notice}</p>}
+            {loading ? (
+              <div className="admin-review-empty">Loading applications...</div>
+            ) : applications.length === 0 ? (
+              <div className="admin-review-empty">
+                <span aria-hidden="true">✓</span>
+                <h2>All caught up</h2>
+                <p>There are no seller applications waiting for review.</p>
+              </div>
+            ) : (
+              <div className="admin-review-list">
+                {applications.map((application) => (
+                  <article className="admin-review-card" key={application._id}>
+                    <div className="admin-review-card-top">
+                      <div>
+                        <span className="admin-review-pending">Pending review</span>
+                        <h2>{application.businessName}</h2>
+                        <p className="admin-review-owner">Owner / contact: {application.ownerName}</p>
+                      </div>
+                      <time dateTime={application.createdAt}>
+                        Applied {application.createdAt ? new Date(application.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "—"}
+                      </time>
+                    </div>
+                    <div className="admin-review-details">
+                      <div><span>Business email</span><a href={`mailto:${application.email}`}>{application.email}</a></div>
+                      <div><span>Phone</span><a href={`tel:${application.phone}`}>{application.phone}</a></div>
+                      <div><span>Business type</span><strong>{application.businessType}</strong></div>
+                      <div><span>Website</span>{application.website ? <a href={application.website} target="_blank" rel="noreferrer">{application.website}</a> : <strong>Not provided</strong>}</div>
+                      <div className="admin-review-address"><span>Business address</span><strong>{application.address}</strong></div>
+                      <div className="admin-review-description"><span>Planned products / description</span><p>{application.description || "Not provided"}</p></div>
+                    </div>
+                    <div className="admin-review-actions">
+                      <button type="button" className="admin-review-reject" disabled={Boolean(busyId)} onClick={() => reviewApplication(application, "rejected")}>
+                        {busyId === application._id ? "Processing..." : "Reject application"}
+                      </button>
+                      <button type="button" className="admin-review-approve" disabled={Boolean(busyId)} onClick={() => reviewApplication(application, "approved")}>
+                        {busyId === application._id ? "Processing..." : "Approve seller"}
+                      </button>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
+          </>
+        )}
+      </section>
+    </main>
+  );
+}
+
+export default AdminSellerApprovals;

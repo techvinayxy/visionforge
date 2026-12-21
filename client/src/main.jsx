@@ -4,6 +4,7 @@ import { BrowserRouter } from "react-router-dom";
 
 import "./index.css";
 import "./styles/global-theme-motion.css";
+import "./pwa/registerServiceWorker.js";
 import App from "./App.jsx";
 import { AuthProvider } from "./context/AuthContext.jsx";
 import { CartProvider } from "./context/CartContext.jsx";
@@ -20,11 +21,11 @@ createRoot(document.getElementById("root")).render(
       <AuthProvider>
         <InventoryProvider>
           <CartProvider>
-          <CompareProvider>
-            <WishlistProvider>
-              <App />
-            </WishlistProvider>
-          </CompareProvider>
+            <CompareProvider>
+              <WishlistProvider>
+                <App />
+              </WishlistProvider>
+            </CompareProvider>
           </CartProvider>
         </InventoryProvider>
       </AuthProvider>

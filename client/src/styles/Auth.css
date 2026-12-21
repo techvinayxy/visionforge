@@ -753,3 +753,55 @@
     align-items: center;
   }
 }
+
+
+/* Seller dashboard workspace */
+.seller-dashboard-page { align-items: flex-start; }
+.seller-dashboard-shell { width: min(1180px, 100%); display: grid; gap: 22px; }
+.seller-dashboard-header, .seller-dashboard-panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
+.seller-dashboard-header h1, .seller-dashboard-panel h2 { margin: 0; color: #fff; }
+.seller-dashboard-header .auth-subtitle { margin: 8px 0 0; }
+.seller-dashboard-actions, .seller-product-row-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.seller-dashboard-actions a, .seller-dashboard-actions button, .seller-product-row-actions button, .seller-secondary-button {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 38px; padding: 8px 13px;
+  color: #ddd8ff; background: #201d35; border: 1px solid #51488a; border-radius: 8px; font: inherit; font-size: 12px; font-weight: 700; text-decoration: none; cursor: pointer;
+}
+.seller-dashboard-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.seller-dashboard-stats > div, .seller-dashboard-panel { padding: 20px; background: #141720; border: 1px solid #2b3040; border-radius: 14px; }
+.seller-dashboard-stats span { display: block; color: #aeb4c0; font-size: 12px; }
+.seller-dashboard-stats strong { display: block; margin-top: 8px; color: #fff; font-size: 26px; }
+.seller-dashboard-panel-heading { margin-bottom: 12px; }
+.seller-dashboard-panel-heading .auth-eyebrow { margin-bottom: 6px; }
+.seller-dashboard-panel-heading > span, .seller-dashboard-help, .seller-dashboard-empty { color: #aeb4c0; font-size: 13px; }
+.seller-dashboard-help { margin: 0 0 20px; line-height: 1.6; }
+.seller-product-form { display: grid; gap: 16px; }
+.seller-product-form-grid { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 14px; }
+.seller-product-form textarea, .seller-product-form select {
+  width: 100%; min-width: 0; padding: 13px 14px; color: #fff; background: #0c0e13; border: 1px solid #343a48; border-radius: 8px; font: inherit; font-weight: 400;
+}
+.seller-product-form textarea { resize: vertical; line-height: 1.5; }
+.seller-product-form textarea:focus, .seller-product-form select:focus { outline: none; border-color: #8f82ff; box-shadow: 0 0 0 3px rgba(108,92,231,.16); }
+.seller-product-list { display: grid; }
+.seller-product-row { display: flex; align-items: center; gap: 15px; padding: 15px 0; border-top: 1px solid #2b3040; }
+.seller-product-thumb { display: grid; flex: 0 0 64px; width: 64px; height: 64px; overflow: hidden; place-items: center; color: #a49aff; background: #222036; border-radius: 9px; font-weight: 800; }
+.seller-product-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.seller-product-info { flex: 1; min-width: 0; }
+.seller-product-info h3 { margin: 0 0 5px; color: #fff; font-size: 14px; }
+.seller-product-info p { margin: 0 0 7px; color: #aeb4c0; font-size: 12px; overflow-wrap: anywhere; }
+.seller-status { display: inline-block; padding: 4px 8px; color: #d8d3ff; background: #282443; border-radius: 20px; font-size: 10px; font-weight: 800; text-transform: uppercase; }
+.seller-status--approved { color: #a9edc6; background: #163527; }
+.seller-status--rejected { color: #ffb4b4; background: #3a2027; }
+.seller-review-note { margin-top: 7px !important; }
+.seller-product-row-actions { flex-direction: column; align-items: stretch; }
+@media (max-width: 720px) {
+  .seller-dashboard-header { align-items: flex-start; flex-direction: column; }
+  .seller-dashboard-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .seller-product-form-grid { grid-template-columns: 1fr; }
+  .seller-product-row { align-items: flex-start; flex-wrap: wrap; }
+  .seller-product-row-actions { margin-left: 78px; flex-direction: row; }
+}
+@media (max-width: 420px) {
+  .seller-dashboard-stats > div, .seller-dashboard-panel { padding: 14px; }
+  .seller-product-thumb { flex-basis: 52px; width: 52px; height: 52px; }
+  .seller-product-row-actions { margin-left: 0; }
+}

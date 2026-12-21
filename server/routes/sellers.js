@@ -117,7 +117,7 @@ router.post("/apply", async (req, res) => {
         return res.status(400).json({ message: "Please upload a valid business proof document." });
       }
       proofMimeType = proofDocument.mimeType;
-      proofFileName = proofDocument.fileName.replace(/[\\r\\n"]/g, "").slice(0, 120);
+      proofFileName = proofDocument.fileName.replace(/[\r\n"]/g, "").slice(0, 120);
       if (!["application/pdf", "image/jpeg", "image/png"].includes(proofMimeType)) {
         return res.status(400).json({ message: "Business proof must be a PDF, JPG, or PNG file." });
       }
@@ -293,7 +293,7 @@ router.get("/review/pending", requireSellerReviewer, async (_req, res) => {
 
 router.get("/review/:id/document", requireSellerReviewer, async (req, res) => {
   try {
-    if (!/^[a-f\\d]{24}$/i.test(req.params.id)) {
+    if (!/^[a-f\d]{24}$/i.test(req.params.id)) {
       return res.status(400).json({ message: "A valid seller application ID is required." });
     }
     const application = await SellerApplication.findById(req.params.id).select("proofDocument").lean();

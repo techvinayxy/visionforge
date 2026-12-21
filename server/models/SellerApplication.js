@@ -34,6 +34,7 @@ const sellerApplicationSchema = new mongoose.Schema(
     reviewerNote: { type: String, trim: true, maxlength: 1000, default: "" },
     status: { type: String, enum: ["pending", "approved", "rejected"], default: "pending", index: true },
     reviewedAt: { type: Date, default: null },
+    reviewReminderSentAt: { type: Date, default: null },
   },
   { timestamps: true }
 );

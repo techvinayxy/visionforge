@@ -8,6 +8,13 @@ const { sendTransactionalEmail, sellerEmailTemplate, escapeHtml } = require("../
 
 const router = express.Router();
 
+const MARKETPLACE_CATEGORIES = ["Gaming PCs", "PC components", "Laptops", "Mobiles", "Accessories"];
+
+function parseMarketplaceCategories(value) {
+  const entries = Array.isArray(value) ? value : typeof value === "string" ? value.split(",") : [];
+  return [...new Set(entries.map((item) => String(item).trim()).filter(Boolean))];
+}
+
 function validEmail(value) {
   return typeof value === "string" &&
     value.length <= 254 &&
@@ -63,7 +70,8 @@ router.post("/apply", async (req, res) => {
     const registrationType = typeof body.registrationType === "string" ? body.registrationType : "";
     const registrationNumber = typeof body.registrationNumber === "string" ? body.registrationNumber.trim() : "";
     const gstin = typeof body.gstin === "string" ? body.gstin.trim().toUpperCase() : "";
-    const productCategories = typeof body.productCategories === "string" ? body.productCategories.trim() : "";
+    const requestedCategories = parseMarketplaceCategories(body.productCategories);
+    const productCategories = requestedCategories.join(", ");
     const yearsInBusiness = Number(body.yearsInBusiness);
     const warehouseAddress = typeof body.warehouseAddress === "string" ? body.warehouseAddress.trim() : "";
     const returnPolicy = typeof body.returnPolicy === "string" ? body.returnPolicy.trim() : "";
@@ -84,14 +92,14 @@ router.post("/apply", async (req, res) => {
       !allowedRegistrationTypes.includes(registrationType) ||
       registrationNumber.length > 80 ||
       (gstin && !/^[0-9A-Z]{15}$/.test(gstin)) ||
-      !productCategories || productCategories.length > 500 ||
+      !requestedCategories.length || requestedCategories.some((category) => !MARKETPLACE_CATEGORIES.includes(category)) || productCategories.length > 500 ||
       !Number.isFinite(yearsInBusiness) || yearsInBusiness < 0 || yearsInBusiness > 100 ||
       !warehouseAddress || warehouseAddress.length > 500 ||
       !returnPolicy || returnPolicy.length > 1500 ||
       !supportContact || supportContact.length > 120 ||
       website.length > 300 || description.length > 1000
     ) {
-      return res.status(400).json({ message: "Please provide valid details. Password must be at least 8 characters." });
+      return res.status(400).json({ message: "Please provide valid details. Choose only VISIONFORGE marketplace categories: Gaming PCs, PC components, Laptops, Mobiles or Accessories. Password must be at least 8 characters." });
     }
 
     for (const [field, value] of [["website", website]]) {
@@ -222,6 +230,7 @@ router.post("/login", async (req, res) => {
         businessName: seller.businessName,
         email: seller.email,
         status: seller.status,
+        approvedCategories: seller.approvedCategories || [],
         role: "seller",
       },
     });
@@ -261,6 +270,7 @@ router.get("/me", async (req, res) => {
         businessName: seller.businessName,
         email: seller.email,
         status: seller.status,
+        approvedCategories: seller.approvedCategories || [],
         role: "seller",
       },
     });
@@ -280,7 +290,7 @@ router.get("/me", async (req, res) => {
 router.get("/review/pending", requireSellerReviewer, async (_req, res) => {
   try {
     const applications = await SellerApplication.find({ status: "pending" })
-      .select("ownerName businessName email phone businessType address legalBusinessName registrationType registrationNumber gstin productCategories yearsInBusiness warehouseAddress returnPolicy supportContact proofDocument website description status createdAt")
+      .select("ownerName businessName email phone businessType address legalBusinessName registrationType registrationNumber gstin productCategories approvedCategories yearsInBusiness warehouseAddress returnPolicy supportContact proofDocument website description status createdAt reviewReminderSentAt")
       .sort({ createdAt: 1 })
       .lean();
 
@@ -315,6 +325,40 @@ router.get("/review/:id/document", requireSellerReviewer, async (req, res) => {
   }
 });
 
+router.post("/review/:id/send-reminder", requireSellerReviewer, async (req, res) => {
+  try {
+    const { id } = req.params;
+    if (!/^[a-f\d]{24}$/i.test(id)) return res.status(400).json({ message: "A valid seller application ID is required." });
+
+    const application = await SellerApplication.findOne({ _id: id, status: "pending" });
+    if (!application) return res.status(404).json({ message: "Pending seller application not found." });
+    const overdueAt = new Date(application.createdAt).getTime() + 12 * 60 * 60 * 1000;
+    if (Date.now() < overdueAt) return res.status(409).json({ message: "This application has not reached the 12-hour review deadline yet." });
+    if (application.reviewReminderSentAt) return res.status(409).json({ message: "A review reminder email has already been sent for this application." });
+
+    const subject = "Update on your VISIONFORGE seller application";
+    const text = "Hello " + application.ownerName + ",\\n\\nYour seller application for " + application.businessName + " is still under review. Our team is reviewing your details and will share an update as soon as possible.\\n\\nVISIONFORGE\\nBuild. Power. Create.";
+    const html = sellerEmailTemplate({
+      title: "Your seller application is still under review",
+      greeting: application.ownerName,
+      message: "Your application for <strong>" + escapeHtml(application.businessName) + "</strong> is still awaiting a decision. We appreciate your patience while our team completes the review.",
+      details: "Status: <strong>Pending review</strong>",
+    });
+    await sendTransactionalEmail({ to: application.email, subject, text, html });
+
+    const updated = await SellerApplication.findOneAndUpdate(
+      { _id: id, status: "pending", reviewReminderSentAt: null },
+      { $set: { reviewReminderSentAt: new Date() } },
+      { new: true }
+    ).select("_id reviewReminderSentAt");
+    if (!updated) return res.status(409).json({ message: "The application changed while the reminder was being sent. Refresh the dashboard." });
+    return res.json({ message: "Review reminder email sent to " + application.email + ".", reviewReminderSentAt: updated.reviewReminderSentAt });
+  } catch (error) {
+    console.error("Seller review reminder failed:", error.message);
+    return res.status(502).json({ message: "Unable to send the seller reminder email. Check the email provider configuration." });
+  }
+});
+
 router.patch("/review/:id", requireSellerReviewer, async (req, res) => {
   try {
     const { id } = req.params;
@@ -331,14 +375,26 @@ router.patch("/review/:id", requireSellerReviewer, async (req, res) => {
       return res.status(400).json({ message: "Please provide a rejection reason (maximum 1000 characters)." });
     }
 
+    // Category eligibility is checked once as part of the seller application decision.
+    // Product moderation later checks listing quality/policy, not seller category eligibility.
+    const pendingApplication = await SellerApplication.findOne({ _id: id, status: "pending" })
+      .select("productCategories")
+      .lean();
+    const approvedCategories = status === "approved"
+      ? parseMarketplaceCategories(pendingApplication?.productCategories)
+      : [];
+    if (status === "approved" && (!approvedCategories.length || approvedCategories.some((category) => !MARKETPLACE_CATEGORIES.includes(category)))) {
+      return res.status(400).json({ message: "This application has invalid marketplace categories. Ask the seller to correct the application before approval." });
+    }
+
     // Only pending applications can be reviewed. This prevents a later request
     // from silently reversing a decision already recorded for the application.
     const application = await SellerApplication.findOneAndUpdate(
       { _id: id, status: "pending" },
-      { $set: { status, reviewerNote, reviewedAt: new Date() } },
+      { $set: { status, reviewerNote, approvedCategories, reviewedAt: new Date() } },
       { new: true, runValidators: true }
     )
-      .select("ownerName businessName email phone businessType address legalBusinessName registrationType registrationNumber gstin productCategories yearsInBusiness warehouseAddress returnPolicy supportContact proofDocument website description reviewerNote status createdAt reviewedAt")
+      .select("ownerName businessName email phone businessType address legalBusinessName registrationType registrationNumber gstin productCategories approvedCategories yearsInBusiness warehouseAddress returnPolicy supportContact proofDocument website description reviewerNote status createdAt reviewedAt")
       .lean();
 
     if (!application) {

@@ -18,6 +18,7 @@ const sellerApplicationSchema = new mongoose.Schema(
     registrationNumber: { type: String, trim: true, maxlength: 80, default: "" },
     gstin: { type: String, trim: true, uppercase: true, maxlength: 15, default: "" },
     productCategories: { type: String, required: true, trim: true, maxlength: 500 },
+    approvedCategories: { type: [String], enum: ["Gaming PCs", "PC components", "Laptops", "Mobiles", "Accessories"], default: [] },
     yearsInBusiness: { type: Number, required: true, min: 0, max: 100 },
     warehouseAddress: { type: String, required: true, trim: true, maxlength: 500 },
     returnPolicy: { type: String, required: true, trim: true, maxlength: 1500 },
@@ -33,6 +34,7 @@ const sellerApplicationSchema = new mongoose.Schema(
     reviewerNote: { type: String, trim: true, maxlength: 1000, default: "" },
     status: { type: String, enum: ["pending", "approved", "rejected"], default: "pending", index: true },
     reviewedAt: { type: Date, default: null },
+    reviewReminderSentAt: { type: Date, default: null },
   },
   { timestamps: true }
 );

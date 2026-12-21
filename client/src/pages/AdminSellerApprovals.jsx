@@ -85,6 +85,29 @@ function AdminSellerApprovals() {
     }
   }
 
+  const isOverdue = (application) => application.status === "pending" && Date.now() - new Date(application.createdAt).getTime() >= 12 * 60 * 60 * 1000;
+
+  async function sendReviewReminder(application) {
+    if (!isOverdue(application) || application.reviewReminderSentAt) return;
+    setBusyId(application._id);
+    setError("");
+    setNotice("");
+    try {
+      const response = await fetch(`${API_BASE_URL}/api/sellers/review/${application._id}/send-reminder`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${secret}` },
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.message || "Unable to send the reminder email.");
+      setApplications((current) => current.map((item) => item._id === application._id ? { ...item, reviewReminderSentAt: data.reviewReminderSentAt } : item));
+      setNotice(data.message || "Reminder email sent.");
+    } catch (err) {
+      setError(err.message || "Unable to send the reminder email.");
+    } finally {
+      setBusyId("");
+    }
+  }
+
   async function openProofDocument(application) {
     setError("");
     const documentWindow = window.open("about:blank", "_blank");
@@ -127,7 +150,7 @@ function AdminSellerApprovals() {
           <div>
             <p className="admin-review-eyebrow">VISIONFORGE CONTROL CENTER</p>
             <h1>Seller applications</h1>
-            <p>Review business applications before granting seller access.</p>
+            <p>Review business details and requested VISIONFORGE marketplace categories before granting seller access.</p>
           </div>
           {authenticated && (
             <div className="admin-review-header-actions">
@@ -164,7 +187,7 @@ function AdminSellerApprovals() {
         ) : (
           <>
             <div className="admin-review-summary">
-              <div><span>Pending applications</span><strong>{applications.length}</strong></div>
+              <div><span>Pending applications</span><strong>{applications.length}</strong><small>{applications.filter(isOverdue).length} overdue (12+ hours)</small></div>
               <span className="admin-review-live"><i /> Connected to review API</span>
             </div>
             {error && <p className="admin-review-error" role="alert">{error}</p>}
@@ -183,7 +206,7 @@ function AdminSellerApprovals() {
                   <article className="admin-review-card" key={application._id}>
                     <div className="admin-review-card-top">
                       <div>
-                        <span className="admin-review-pending">Pending review</span>
+                        <span className={isOverdue(application) ? "admin-review-overdue" : "admin-review-pending"}>{isOverdue(application) ? "Review overdue · 12+ hours" : "Pending review"}</span>
                         <h2>{application.businessName}</h2>
                         <p className="admin-review-owner">Owner / contact: {application.ownerName}</p>
                       </div>
@@ -200,7 +223,7 @@ function AdminSellerApprovals() {
                       <div><span>Registration number</span><strong>{application.registrationNumber || "Not provided"}</strong></div>
                       <div><span>GSTIN</span><strong>{application.gstin || "Not provided"}</strong></div>
                       <div><span>Years in business</span><strong>{application.yearsInBusiness ?? "Not provided"}</strong></div>
-                      <div><span>Product categories</span><strong>{application.productCategories || "Not provided"}</strong></div>
+                      <div><span>Marketplace category eligibility · check at application approval</span><strong>{application.productCategories || "Not provided"}</strong><small>Approved seller access will be limited to these categories. Product reviews will not repeat this eligibility check.</small></div>
                       <div className="admin-review-address"><span>Warehouse / dispatch address</span><strong>{application.warehouseAddress || "Not provided"}</strong></div>
                       <div className="admin-review-description"><span>Return / replacement policy</span><p>{application.returnPolicy || "Not provided"}</p></div>
                       <div><span>Customer support contact</span><strong>{application.supportContact || "Not provided"}</strong></div>
@@ -209,6 +232,12 @@ function AdminSellerApprovals() {
                       <div className="admin-review-address"><span>Business address</span><strong>{application.address}</strong></div>
                       <div className="admin-review-description"><span>Planned products / description</span><p>{application.description || "Not provided"}</p></div>
                     </div>
+                    {isOverdue(application) && (
+                      <div className="admin-review-reminder-row">
+                        <span>{application.reviewReminderSentAt ? "Seller reminder email sent" : "Application has been waiting more than 12 hours."}</span>
+                        {!application.reviewReminderSentAt && <button type="button" disabled={Boolean(busyId)} onClick={() => sendReviewReminder(application)}>{busyId === application._id ? "Sending..." : "Send email to seller"}</button>}
+                      </div>
+                    )}
                     <div className="admin-review-actions">
                       <button type="button" className="admin-review-reject" disabled={Boolean(busyId)} onClick={() => reviewApplication(application, "rejected")}>
                         {busyId === application._id ? "Processing..." : "Reject application"}

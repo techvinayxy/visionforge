@@ -53,3 +53,11 @@
 
 .admin-review-details button{justify-self:start;min-height:34px;padding:7px 11px;color:#d9d4ff;background:#25213e;border:1px solid #51488a;border-radius:7px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
 .admin-review-details button:hover{background:#302a52}
+
+.admin-review-overdue{display:inline-block;padding:5px 9px;color:#ffd0a1;background:#4a2d1d;border-radius:30px;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.5px}
+.admin-review-reminder-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;margin:0 0 14px;background:rgba(234,150,65,.08);border:1px solid rgba(234,150,65,.28);border-radius:9px;color:#f3c99e;font-size:12px}
+.admin-review-reminder-row button{min-height:34px;padding:7px 12px;color:#fff;background:#87501f;border:1px solid #b87536;border-radius:7px;font:inherit;font-size:12px;font-weight:800;cursor:pointer}
+.admin-review-reminder-row button:disabled{opacity:.55;cursor:not-allowed}
+.admin-review-summary small{display:block;margin-top:4px;color:#e8b77e;font-size:11px}
+.admin-review-details small{color:#9ea6b7;font-size:11px;line-height:1.5}
+@media(max-width:680px){.admin-review-reminder-row{align-items:stretch;flex-direction:column}.admin-review-reminder-row button{width:100%}}

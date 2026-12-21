@@ -8,6 +8,13 @@ const { sendTransactionalEmail, sellerEmailTemplate, escapeHtml } = require("../
 
 const router = express.Router();
 
+const MARKETPLACE_CATEGORIES = ["Gaming PCs", "PC components", "Laptops", "Mobiles", "Accessories"];
+
+function parseMarketplaceCategories(value) {
+  const entries = Array.isArray(value) ? value : typeof value === "string" ? value.split(",") : [];
+  return [...new Set(entries.map((item) => String(item).trim()).filter(Boolean))];
+}
+
 function validEmail(value) {
   return typeof value === "string" &&
     value.length <= 254 &&
@@ -63,7 +70,8 @@ router.post("/apply", async (req, res) => {
     const registrationType = typeof body.registrationType === "string" ? body.registrationType : "";
     const registrationNumber = typeof body.registrationNumber === "string" ? body.registrationNumber.trim() : "";
     const gstin = typeof body.gstin === "string" ? body.gstin.trim().toUpperCase() : "";
-    const productCategories = typeof body.productCategories === "string" ? body.productCategories.trim() : "";
+    const requestedCategories = parseMarketplaceCategories(body.productCategories);
+    const productCategories = requestedCategories.join(", ");
     const yearsInBusiness = Number(body.yearsInBusiness);
     const warehouseAddress = typeof body.warehouseAddress === "string" ? body.warehouseAddress.trim() : "";
     const returnPolicy = typeof body.returnPolicy === "string" ? body.returnPolicy.trim() : "";
@@ -84,14 +92,14 @@ router.post("/apply", async (req, res) => {
       !allowedRegistrationTypes.includes(registrationType) ||
       registrationNumber.length > 80 ||
       (gstin && !/^[0-9A-Z]{15}$/.test(gstin)) ||
-      !productCategories || productCategories.length > 500 ||
+      !requestedCategories.length || requestedCategories.some((category) => !MARKETPLACE_CATEGORIES.includes(category)) || productCategories.length > 500 ||
       !Number.isFinite(yearsInBusiness) || yearsInBusiness < 0 || yearsInBusiness > 100 ||
       !warehouseAddress || warehouseAddress.length > 500 ||
       !returnPolicy || returnPolicy.length > 1500 ||
       !supportContact || supportContact.length > 120 ||
       website.length > 300 || description.length > 1000
     ) {
-      return res.status(400).json({ message: "Please provide valid details. Password must be at least 8 characters." });
+      return res.status(400).json({ message: "Please provide valid details. Choose only VISIONFORGE marketplace categories: Gaming PCs, PC components, Laptops, Mobiles or Accessories. Password must be at least 8 characters." });
     }
 
     for (const [field, value] of [["website", website]]) {
@@ -222,6 +230,7 @@ router.post("/login", async (req, res) => {
         businessName: seller.businessName,
         email: seller.email,
         status: seller.status,
+        approvedCategories: seller.approvedCategories || [],
         role: "seller",
       },
     });
@@ -261,6 +270,7 @@ router.get("/me", async (req, res) => {
         businessName: seller.businessName,
         email: seller.email,
         status: seller.status,
+        approvedCategories: seller.approvedCategories || [],
         role: "seller",
       },
     });
@@ -280,7 +290,7 @@ router.get("/me", async (req, res) => {
 router.get("/review/pending", requireSellerReviewer, async (_req, res) => {
   try {
     const applications = await SellerApplication.find({ status: "pending" })
-      .select("ownerName businessName email phone businessType address legalBusinessName registrationType registrationNumber gstin productCategories yearsInBusiness warehouseAddress returnPolicy supportContact proofDocument website description status createdAt")
+      .select("ownerName businessName email phone businessType address legalBusinessName registrationType registrationNumber gstin productCategories approvedCategories yearsInBusiness warehouseAddress returnPolicy supportContact proofDocument website description status createdAt")
       .sort({ createdAt: 1 })
       .lean();
 
@@ -335,10 +345,10 @@ router.patch("/review/:id", requireSellerReviewer, async (req, res) => {
     // from silently reversing a decision already recorded for the application.
     const application = await SellerApplication.findOneAndUpdate(
       { _id: id, status: "pending" },
-      { $set: { status, reviewerNote, reviewedAt: new Date() } },
+      { $set: { status, reviewerNote, approvedCategories: status === "approved" ? parseMarketplaceCategories((await SellerApplication.findById(id).select("productCategories").lean())?.productCategories) : [], reviewedAt: new Date() } },
       { new: true, runValidators: true }
     )
-      .select("ownerName businessName email phone businessType address legalBusinessName registrationType registrationNumber gstin productCategories yearsInBusiness warehouseAddress returnPolicy supportContact proofDocument website description reviewerNote status createdAt reviewedAt")
+      .select("ownerName businessName email phone businessType address legalBusinessName registrationType registrationNumber gstin productCategories approvedCategories yearsInBusiness warehouseAddress returnPolicy supportContact proofDocument website description reviewerNote status createdAt reviewedAt")
       .lean();
 
     if (!application) {

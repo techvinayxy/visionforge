@@ -53,8 +53,14 @@ async function sendTransactionalEmail({ to, subject, text, html }) {
   await transporter.sendMail({ from: { name: "VISIONFORGE", address: user }, to, subject, text, html });
 }
 
-function sellerEmailTemplate({ title, greeting, message, details = "" }) {
-  return `<div style="font-family:Arial,sans-serif;background:#0f1115;color:#f5f5f7;padding:28px;border-radius:12px;max-width:560px;margin:auto"><h2 style="color:#a49aff;letter-spacing:1px">VISIONFORGE</h2><h3 style="color:#fff">${title}</h3><p>Hello ${greeting},</p><p style="line-height:1.7">${message}</p>${details ? `<div style="padding:14px;background:#191b24;border:1px solid #38334f;border-radius:8px">${details}</div>` : ""}<p style="color:#aeb4c0;font-size:12px;margin-top:28px">Build. Power. Create.</p></div>`;
+function escapeHtml(value) {
+  return String(value || "").replace(/[&<>"']/g, (char) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+  }[char]));
 }
 
-module.exports = { sendTransactionalEmail, sellerEmailTemplate };
+function sellerEmailTemplate({ title, greeting, message, details = "" }) {
+  return `<div style="font-family:Arial,sans-serif;background:#0f1115;color:#f5f5f7;padding:28px;border-radius:12px;max-width:560px;margin:auto"><h2 style="color:#a49aff;letter-spacing:1px">VISIONFORGE</h2><h3 style="color:#fff">${escapeHtml(title)}</h3><p>Hello ${escapeHtml(greeting)},</p><p style="line-height:1.7">${message}</p>${details ? `<div style="padding:14px;background:#191b24;border:1px solid #38334f;border-radius:8px">${details}</div>` : ""}<p style="color:#aeb4c0;font-size:12px;margin-top:28px">Build. Power. Create.</p></div>`;
+}
+
+module.exports = { sendTransactionalEmail, sellerEmailTemplate, escapeHtml };

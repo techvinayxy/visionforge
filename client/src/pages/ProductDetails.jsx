@@ -236,7 +236,7 @@ function ProductDetails() {
               )}
             </div>
 
-            {product.stock === 0 && (
+            {product.stock === 0 && !String(product.id).startsWith("seller_") && (
               <form className="stock-notify-form" onSubmit={handleStockNotification}>
                 <h3>Get notified when back in stock</h3>
                 <p>This product is currently sold out. Leave your email and we will let you know when it becomes available.</p>

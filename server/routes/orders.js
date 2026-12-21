@@ -64,6 +64,9 @@ router.use(requireCustomer);
 
 // Create an order record. The server ignores all client-supplied names and prices.
 router.post("/", async (req, res) => {
+  const session = await require("mongoose").startSession();
+  let createdOrder;
+  let reused = false;
   try {
     const checkoutKey = typeof req.headers["idempotency-key"] === "string"
       ? req.headers["idempotency-key"].trim()
@@ -71,9 +74,6 @@ router.post("/", async (req, res) => {
     if (!/^[a-z0-9-]{20,80}$/i.test(checkoutKey)) {
       return res.status(400).json({ message: "A valid checkout request key is required. Please retry checkout." });
     }
-
-    const existing = await Order.findOne({ checkoutKey, customer: req.customer._id });
-    if (existing) return res.status(200).json({ order: publicOrder(existing), reused: true });
 
     const address = cleanAddress(req.body?.shippingAddress);
     if (!address) return res.status(400).json({ message: "Please provide a complete and valid delivery address." });
@@ -93,21 +93,16 @@ router.post("/", async (req, res) => {
       }
       quantities.set(productId, (quantities.get(productId) || 0) + quantity);
     }
+    for (const quantity of quantities.values()) {
+      if (quantity > 99) return res.status(400).json({ message: "A product quantity cannot exceed 99." });
+    }
 
-    const [catalogue, inventoryRecords] = await Promise.all([
-      cataloguePromise,
-      StockInventory.find({ productId: { $in: [...quantities.keys()] } }).lean(),
-    ]);
+    const catalogue = await cataloguePromise;
     const productsById = new Map(catalogue.map((product) => [Number(product.id), product]));
-    const inventoryById = new Map(inventoryRecords.map((record) => [Number(record.productId), record]));
-
     const items = [];
     for (const [productId, quantity] of quantities) {
       const product = productsById.get(productId);
-      const inventory = inventoryById.get(productId);
       if (!product) return res.status(400).json({ message: "A product in your cart is no longer available." });
-      if (!inventory) return res.status(409).json({ message: `${product.name} stock is not configured yet. Please contact support.` });
-      if (inventory.stock < quantity) return res.status(409).json({ message: `${product.name} has only ${inventory.stock} item(s) available. Please update your cart.` });
       const unitPrice = Number(product.price);
       if (!Number.isSafeInteger(unitPrice) || unitPrice < 0) {
         return res.status(503).json({ message: "A product price is temporarily unavailable. Please try again." });
@@ -128,32 +123,70 @@ router.post("/", async (req, res) => {
       return res.status(400).json({ message: "The order total is invalid." });
     }
 
-    const orderNumber = `VF-${Date.now().toString(36).toUpperCase()}-${crypto.randomBytes(3).toString("hex").toUpperCase()}`;
-    const order = await Order.create({
-      orderNumber,
-      customer: req.customer._id,
-      checkoutKey,
-      items,
-      shippingAddress: address,
-      subtotal,
-      shippingFee: 0,
-      total: subtotal,
-      status: "pending_payment",
-      paymentStatus: "not_started",
+    await session.withTransaction(async () => {
+      const existing = await Order.findOne({ checkoutKey, customer: req.customer._id }).session(session);
+      if (existing) {
+        createdOrder = existing;
+        reused = true;
+        return;
+      }
+
+      // Each decrement is conditional and atomic. The transaction makes all
+      // product reservations and the order record succeed or roll back together.
+      for (const item of items) {
+        const reserved = await StockInventory.findOneAndUpdate(
+          { productId: item.productId, stock: { $gte: item.quantity } },
+          { $inc: { stock: -item.quantity } },
+          { new: true, session }
+        );
+        if (!reserved) {
+          const current = await StockInventory.findOne({ productId: item.productId }).session(session).lean();
+          if (!current) {
+            const error = new Error("Stock is not configured for one of the products. Please contact support.");
+            error.statusCode = 409;
+            throw error;
+          }
+          const error = new Error(`${item.name} has only ${current.stock} item(s) available. Please update your cart.`);
+          error.statusCode = 409;
+          throw error;
+        }
+      }
+
+      const orderNumber = `VF-${Date.now().toString(36).toUpperCase()}-${crypto.randomBytes(3).toString("hex").toUpperCase()}`;
+      const [order] = await Order.create([{
+        orderNumber,
+        customer: req.customer._id,
+        checkoutKey,
+        items,
+        shippingAddress: address,
+        subtotal,
+        shippingFee: 0,
+        total: subtotal,
+        status: "pending_payment",
+        paymentStatus: "not_started",
+        stockReserved: true,
+        stockReservedAt: new Date(),
+      }], { session });
+      createdOrder = order;
     });
 
-    return res.status(201).json({
-      message: "Order created. Payment is not available yet; your order is pending payment.",
-      order: publicOrder(order),
+    return res.status(reused ? 200 : 201).json({
+      message: reused ? "Existing checkout order returned." : "Order created and stock reserved. Payment is not available yet; your order is pending payment.",
+      order: publicOrder(createdOrder),
+      reused,
       paymentEnabled: false,
     });
   } catch (error) {
     if (error.code === 11000) {
       const existing = await Order.findOne({ checkoutKey: req.headers["idempotency-key"], customer: req.customer._id });
-      if (existing) return res.status(200).json({ order: publicOrder(existing), reused: true });
+      if (existing) return res.status(200).json({ order: publicOrder(existing), reused: true, paymentEnabled: false });
     }
     console.error("Order creation failed:", error.message);
-    return res.status(500).json({ message: "Unable to create your order right now. Please try again." });
+    return res.status(error.statusCode || 500).json({
+      message: error.statusCode ? error.message : "Unable to create your order right now. Please try again.",
+    });
+  } finally {
+    await session.endSession();
   }
 });
 

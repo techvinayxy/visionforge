@@ -328,7 +328,7 @@ router.get("/review/:id/document", requireSellerReviewer, async (req, res) => {
 router.post("/review/:id/send-reminder", requireSellerReviewer, async (req, res) => {
   try {
     const { id } = req.params;
-    if (!/^[a-f\\d]{24}$/i.test(id)) return res.status(400).json({ message: "A valid seller application ID is required." });
+    if (!/^[a-f\d]{24}$/i.test(id)) return res.status(400).json({ message: "A valid seller application ID is required." });
 
     const application = await SellerApplication.findOne({ _id: id, status: "pending" });
     if (!application) return res.status(404).json({ message: "Pending seller application not found." });

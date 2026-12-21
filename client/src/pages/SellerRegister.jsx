@@ -7,6 +7,8 @@ const API_BASE_URL = (
   (import.meta.env.PROD ? "https://visionforge-api.vercel.app" : "")
 ).replace(/\/+$/, "");
 
+const MARKETPLACE_CATEGORIES = ["Gaming PCs", "PC components", "Laptops", "Mobiles", "Accessories"];
+
 const initialForm = {
   ownerName: "",
   businessName: "",
@@ -19,7 +21,7 @@ const initialForm = {
   registrationType: "Sole proprietorship",
   registrationNumber: "",
   gstin: "",
-  productCategories: "",
+  productCategories: [],
   yearsInBusiness: "0",
   warehouseAddress: "",
   returnPolicy: "",
@@ -73,6 +75,10 @@ function SellerRegister() {
     event.preventDefault();
     setError("");
     setNotice("");
+    if (!form.productCategories.length) {
+      setError("Select at least one VISIONFORGE marketplace category.");
+      return;
+    }
     setLoading(true);
 
     try {
@@ -81,6 +87,7 @@ function SellerRegister() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...form,
+          productCategories: form.productCategories,
           ownerName: form.ownerName.trim(),
           businessName: form.businessName.trim(),
           email: form.email.trim().toLowerCase(),
@@ -184,9 +191,18 @@ function SellerRegister() {
                   <input type="number" name="yearsInBusiness" value={form.yearsInBusiness} onChange={handleChange} min="0" max="100" required />
                 </label>
               </div>
-              <label className="auth-field">Product categories you will sell
-                <input name="productCategories" value={form.productCategories} onChange={handleChange} maxLength={500} required placeholder="Gaming PCs, components, laptops..." />
-              </label>
+              <fieldset className="auth-field" style={{ border: "1px solid rgba(255,255,255,.14)", borderRadius: 10, padding: 14 }}>
+                <legend>Marketplace categories you want to sell</legend>
+                <p className="auth-terms">VISIONFORGE reviews these categories once during your seller application. After approval, you can list products only within the approved categories.</p>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(150px,1fr))", gap: 10 }}>
+                  {MARKETPLACE_CATEGORIES.map((category) => (
+                    <label key={category} style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                      <input type="checkbox" checked={form.productCategories.includes(category)} onChange={(event) => setForm((current) => ({ ...current, productCategories: event.target.checked ? [...current.productCategories, category] : current.productCategories.filter((item) => item !== category) }))} />
+                      {category}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
               <label className="auth-field">Warehouse / dispatch address
                 <textarea name="warehouseAddress" value={form.warehouseAddress} onChange={handleChange} rows={2} maxLength={500} required placeholder="Pickup and dispatch location" />
               </label>

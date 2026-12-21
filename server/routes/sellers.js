@@ -4,7 +4,7 @@ const crypto = require("crypto");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const SellerApplication = require("../models/SellerApplication");
-const { sendTransactionalEmail, sellerEmailTemplate } = require("../utils/sellerEmail");
+const { sendTransactionalEmail, sellerEmailTemplate, escapeHtml } = require("../utils/sellerEmail");
 
 const router = express.Router();
 
@@ -173,7 +173,7 @@ router.post("/apply", async (req, res) => {
       const html = sellerEmailTemplate({
         title: "Your application is under review",
         greeting: ownerName,
-        message: "We have successfully received your seller application for <strong>" + businessName + "</strong>. Its current status is <strong>Under review</strong>. Our team will verify the information and contact you when a decision is made.",
+        message: "We have successfully received your seller application for <strong>" + escapeHtml(businessName) + "</strong>. Its current status is <strong>Under review</strong>. Our team will verify the information and contact you when a decision is made.",
         details: "Application status: <strong>Under review</strong>",
       });
       await sendTransactionalEmail({ to: email, subject, text, html });
@@ -357,8 +357,8 @@ router.patch("/review/:id", requireSellerReviewer, async (req, res) => {
       const subject = approved ? "Your VISIONFORGE seller application is approved" : "Update on your VISIONFORGE seller application";
       const safeNote = reviewerNote.replace(/[&<>"]/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[char]));
       const message = approved
-        ? "Your seller application for <strong>" + application.businessName + "</strong> has been approved. You can now sign in to your seller account."
-        : "After reviewing your application for <strong>" + application.businessName + "</strong>, we are unable to approve it at this time.";
+        ? "Your seller application for <strong>" + escapeHtml(application.businessName) + "</strong> has been approved. You can now sign in to your seller account."
+        : "After reviewing your application for <strong>" + escapeHtml(application.businessName) + "</strong>, we are unable to approve it at this time.";
       const text = approved
         ? "Hello " + application.ownerName + ",\n\nYour VISIONFORGE seller application for " + application.businessName + " has been approved. Sign in at https://visionforge-lemon.vercel.app/seller/login.\n\nVISIONFORGE"
         : "Hello " + application.ownerName + ",\n\nYour VISIONFORGE seller application for " + application.businessName + " was not approved at this time. Review note: " + reviewerNote + "\n\nVISIONFORGE";

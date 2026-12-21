@@ -85,6 +85,26 @@ function AdminSellerApprovals() {
     }
   }
 
+  async function openProofDocument(application) {
+    setError("");
+    try {
+      const response = await fetch(`${API_BASE_URL}/api/sellers/review/${application._id}/document`, {
+        headers: { Authorization: `Bearer ${secret}` },
+        cache: "no-store",
+      });
+      if (!response.ok) {
+        const data = await response.json().catch(() => ({}));
+        throw new Error(data.message || "Unable to open the proof document.");
+      }
+      const fileUrl = URL.createObjectURL(await response.blob());
+      const opened = window.open(fileUrl, "_blank", "noopener,noreferrer");
+      if (!opened) setNotice("Your browser blocked the document window. Allow pop-ups and try again.");
+      window.setTimeout(() => URL.revokeObjectURL(fileUrl), 60000);
+    } catch (err) {
+      setError(err.message || "Unable to open the proof document.");
+    }
+  }
+
   function logout() {
     sessionStorage.removeItem(STORAGE_KEY);
     setSecret("");
@@ -178,7 +198,7 @@ function AdminSellerApprovals() {
                       <div className="admin-review-address"><span>Warehouse / dispatch address</span><strong>{application.warehouseAddress || "Not provided"}</strong></div>
                       <div className="admin-review-description"><span>Return / replacement policy</span><p>{application.returnPolicy || "Not provided"}</p></div>
                       <div><span>Customer support contact</span><strong>{application.supportContact || "Not provided"}</strong></div>
-                      <div><span>Business proof document</span>{application.proofDocumentUrl ? <a href={application.proofDocumentUrl} target="_blank" rel="noreferrer">Open submitted document link</a> : <strong>Not provided</strong>}</div>
+                      <div><span>Business proof document</span>{application.proofDocument?.fileId ? <button type="button" onClick={() => openProofDocument(application)}>Open uploaded proof ({Math.max(1, Math.round(application.proofDocument.size / 1024))} KB)</button> : <strong>Not uploaded</strong>}</div>
                       <div><span>Website</span>{application.website ? <a href={application.website} target="_blank" rel="noreferrer">{application.website}</a> : <strong>Not provided</strong>}</div>
                       <div className="admin-review-address"><span>Business address</span><strong>{application.address}</strong></div>
                       <div className="admin-review-description"><span>Planned products / description</span><p>{application.description || "Not provided"}</p></div>

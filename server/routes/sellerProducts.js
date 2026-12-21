@@ -52,6 +52,29 @@ function validateProduct(body) {
   return { name, category, description, price, stock, images, specifications };
 }
 
+router.get("/approved", async (_req, res) => {
+  try {
+    const products = await SellerProduct.find({ status: "approved" })
+      .select("name category description price images specifications stock seller createdAt")
+      .populate("seller", "businessName")
+      .sort({ reviewedAt: -1, createdAt: -1 })
+      .lean();
+    return res.json({
+      products: products.map((product) => ({
+        ...product,
+        id: `seller_${product._id.toString()}`,
+        seller: { name: product.seller?.businessName || "Verified seller", verified: true },
+        rating: null,
+        reviews: 0,
+      })),
+      total: products.length,
+    });
+  } catch (error) {
+    console.error("Approved seller marketplace feed failed:", error.message);
+    return res.status(500).json({ message: "Unable to load marketplace listings." });
+  }
+});
+
 router.get("/mine", requireSeller, async (req, res) => {
   try {
     const products = await SellerProduct.find({ seller: req.sellerId }).sort({ createdAt: -1 }).lean();

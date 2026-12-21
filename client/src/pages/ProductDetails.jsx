@@ -10,7 +10,7 @@ function ProductDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { products, loading: inventoryLoading } = useInventory();
-  const product = products.find((item) => item.id === Number(id));
+  const product = products.find((item) => String(item.id) === String(id));
   const { addToCart } = useCart();
   const { isWishlisted, toggleWishlist } = useWishlist();
 

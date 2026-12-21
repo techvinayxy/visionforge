@@ -22,12 +22,7 @@ const sellerApplicationSchema = new mongoose.Schema(
     warehouseAddress: { type: String, required: true, trim: true, maxlength: 500 },
     returnPolicy: { type: String, required: true, trim: true, maxlength: 1500 },
     supportContact: { type: String, required: true, trim: true, maxlength: 120 },
-    proofDocument: {
-      fileId: { type: mongoose.Schema.Types.ObjectId, default: null },
-      fileName: { type: String, default: "" },
-      mimeType: { type: String, default: "" },
-      size: { type: Number, default: 0 },
-    },
+    proofDocumentUrl: { type: String, trim: true, maxlength: 1000, default: "" },
     website: { type: String, trim: true, maxlength: 300, default: "" },
     description: { type: String, trim: true, maxlength: 1000, default: "" },
     reviewerNote: { type: String, trim: true, maxlength: 1000, default: "" },

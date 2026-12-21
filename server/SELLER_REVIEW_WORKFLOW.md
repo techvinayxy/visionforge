@@ -54,3 +54,18 @@ Only pending applications can be reviewed. A completed decision records `reviewe
 - No application found: HTTP 404.
 
 The shared review secret is a small operational control for a private operator workflow, not a substitute for an audited multi-user admin system. If the marketplace later needs multiple staff reviewers, roles, or an admin UI, replace this mechanism with proper admin authentication and audit logging.
+
+
+## Expanded seller verification and notifications
+
+The seller application form now collects the legal business name, registration type and number, GSTIN (optional), product categories, years in business, dispatch/warehouse address, return/replacement policy, support contact, and an optional business-proof upload. PDF, JPG, and PNG files up to 3 MB are stored in a private MongoDB GridFS bucket and can only be opened through the reviewer-secret-protected API. The review API returns the business details and proof metadata to the authorized reviewer. Rejections require an explanation, which is included in the seller decision email.
+
+The API sends application-received, approval, and rejection emails using the same provider configuration supported by customer email verification:
+
+- Resend: `RESEND_API_KEY` and optionally `EMAIL_FROM` (set `EMAIL_PROVIDER=resend` if you want to force Resend).
+- Brevo: `BREVO_API_KEY`, `BREVO_SENDER_EMAIL`, and `EMAIL_PROVIDER=brevo`.
+- SMTP: `SMTP_USER`, `SMTP_APP_PASSWORD`, and optional `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`; set `EMAIL_PROVIDER=smtp`.
+
+Set these on the `visionforge-api` Vercel project (Production and Preview as appropriate), then redeploy. The application is saved even if the provider is temporarily unavailable; the API returns `emailSent: false` and logs the delivery error so the operator can diagnose it.
+
+**Document handling note:** Uploaded proof files are stored in the existing MongoDB database's private GridFS bucket. The API never returns the file bytes in the pending-application list; a separate authenticated reviewer endpoint streams the file with private/no-store caching. Do not ask sellers to submit PAN, bank account details, or passwords through this form.

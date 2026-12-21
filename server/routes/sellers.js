@@ -1,8 +1,10 @@
 const express = require("express");
+const mongoose = require("mongoose");
 const crypto = require("crypto");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const SellerApplication = require("../models/SellerApplication");
+const { sendTransactionalEmail, sellerEmailTemplate, escapeHtml } = require("../utils/sellerEmail");
 
 const router = express.Router();
 
@@ -57,6 +59,17 @@ router.post("/apply", async (req, res) => {
     const address = typeof body.address === "string" ? body.address.trim() : "";
     const website = typeof body.website === "string" ? body.website.trim() : "";
     const description = typeof body.description === "string" ? body.description.trim() : "";
+    const legalBusinessName = typeof body.legalBusinessName === "string" ? body.legalBusinessName.trim() : "";
+    const registrationType = typeof body.registrationType === "string" ? body.registrationType : "";
+    const registrationNumber = typeof body.registrationNumber === "string" ? body.registrationNumber.trim() : "";
+    const gstin = typeof body.gstin === "string" ? body.gstin.trim().toUpperCase() : "";
+    const productCategories = typeof body.productCategories === "string" ? body.productCategories.trim() : "";
+    const yearsInBusiness = Number(body.yearsInBusiness);
+    const warehouseAddress = typeof body.warehouseAddress === "string" ? body.warehouseAddress.trim() : "";
+    const returnPolicy = typeof body.returnPolicy === "string" ? body.returnPolicy.trim() : "";
+    const supportContact = typeof body.supportContact === "string" ? body.supportContact.trim() : "";
+    const proofDocument = body.proofDocument && typeof body.proofDocument === "object" ? body.proofDocument : null;
+    const allowedRegistrationTypes = ["Sole proprietorship", "Partnership", "LLP", "Private limited", "Public limited", "Individual", "Other"];
     const allowedTypes = ["Retailer", "Manufacturer / Brand", "Distributor / Wholesaler", "Individual seller", "Other"];
 
     if (
@@ -67,17 +80,27 @@ router.post("/apply", async (req, res) => {
       !phone || phone.length < 7 || phone.length > 20 ||
       !allowedTypes.includes(businessType) ||
       !address || address.length > 500 ||
+      !legalBusinessName || legalBusinessName.length > 150 ||
+      !allowedRegistrationTypes.includes(registrationType) ||
+      registrationNumber.length > 80 ||
+      (gstin && !/^[0-9A-Z]{15}$/.test(gstin)) ||
+      !productCategories || productCategories.length > 500 ||
+      !Number.isFinite(yearsInBusiness) || yearsInBusiness < 0 || yearsInBusiness > 100 ||
+      !warehouseAddress || warehouseAddress.length > 500 ||
+      !returnPolicy || returnPolicy.length > 1500 ||
+      !supportContact || supportContact.length > 120 ||
       website.length > 300 || description.length > 1000
     ) {
       return res.status(400).json({ message: "Please provide valid details. Password must be at least 8 characters." });
     }
 
-    if (website) {
+    for (const [field, value] of [["website", website]]) {
+      if (!value) continue;
       try {
-        const parsedWebsite = new URL(website);
-        if (!["http:", "https:"].includes(parsedWebsite.protocol)) throw new Error("Invalid protocol");
+        const parsedUrl = new URL(value);
+        if (!["http:", "https:"].includes(parsedUrl.protocol)) throw new Error("Invalid protocol");
       } catch {
-        return res.status(400).json({ message: "Please enter a valid website URL beginning with https:// or http://." });
+        return res.status(400).json({ message: "Please enter a valid " + field + " beginning with https:// or http://." });
       }
     }
 
@@ -86,14 +109,83 @@ router.post("/apply", async (req, res) => {
       return res.status(409).json({ message: "A seller application already exists for this email. Please contact support if you need help." });
     }
 
+    let proofBuffer = null;
+    let proofMimeType = "";
+    let proofFileName = "";
+    if (proofDocument) {
+      if (typeof proofDocument.data !== "string" || typeof proofDocument.fileName !== "string" || typeof proofDocument.mimeType !== "string") {
+        return res.status(400).json({ message: "Please upload a valid business proof document." });
+      }
+      proofMimeType = proofDocument.mimeType;
+      proofFileName = proofDocument.fileName.replace(/[\r\n"]/g, "").slice(0, 120);
+      if (!["application/pdf", "image/jpeg", "image/png"].includes(proofMimeType)) {
+        return res.status(400).json({ message: "Business proof must be a PDF, JPG, or PNG file." });
+      }
+      const encoded = proofDocument.data.replace(/^data:[^;]+;base64,/, "");
+      if (!/^[A-Za-z0-9+/]*={0,2}$/.test(encoded)) {
+        return res.status(400).json({ message: "The uploaded proof document could not be read." });
+      }
+      proofBuffer = Buffer.from(encoded, "base64");
+      if (!proofBuffer.length || proofBuffer.length > 3 * 1024 * 1024) {
+        return res.status(400).json({ message: "Business proof must be no larger than 3 MB." });
+      }
+      const validSignature =
+        (proofMimeType === "application/pdf" && proofBuffer.subarray(0, 5).toString() === "%PDF-") ||
+        (proofMimeType === "image/jpeg" && proofBuffer[0] === 0xff && proofBuffer[1] === 0xd8) ||
+        (proofMimeType === "image/png" && proofBuffer.subarray(0, 4).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47])));
+      if (!validSignature) return res.status(400).json({ message: "The uploaded file does not match its file type." });
+    }
+
     const passwordHash = await bcrypt.hash(password, 12);
-    await SellerApplication.create({
-      ownerName, businessName, email, passwordHash, phone, businessType, address, website, description,
+    const application = await SellerApplication.create({
+      ownerName, businessName, email, passwordHash, phone, businessType, address,
+      legalBusinessName, registrationType, registrationNumber, gstin, productCategories,
+      yearsInBusiness, warehouseAddress, returnPolicy, supportContact, website, description,
     });
 
+    if (proofBuffer) {
+      try {
+        const bucket = new mongoose.mongo.GridFSBucket(mongoose.connection.db, { bucketName: "sellerProofs" });
+        const upload = bucket.openUploadStream(proofFileName || "business-proof", {
+          contentType: proofMimeType,
+          metadata: { applicationId: application._id.toString(), mimeType: proofMimeType },
+        });
+        await new Promise((resolve, reject) => {
+          upload.once("finish", resolve);
+          upload.once("error", reject);
+          upload.end(proofBuffer);
+        });
+        application.proofDocument = {
+          fileId: upload.id, fileName: proofFileName, mimeType: proofMimeType, size: proofBuffer.length,
+        };
+        await application.save();
+      } catch (uploadError) {
+        await SellerApplication.deleteOne({ _id: application._id });
+        console.error("Seller proof upload failed:", uploadError.message);
+        return res.status(503).json({ message: "Unable to securely store the proof document. Please try again." });
+      }
+    }
+
+    let emailSent = true;
+    try {
+      const subject = "We received your VISIONFORGE seller application";
+      const text = "Hello " + ownerName + ",\n\nYour seller application for " + businessName + " has been received and is currently under review. Our team will contact you when the review is complete.\n\nVISIONFORGE\nBuild. Power. Create.";
+      const html = sellerEmailTemplate({
+        title: "Your application is under review",
+        greeting: ownerName,
+        message: "We have successfully received your seller application for <strong>" + escapeHtml(businessName) + "</strong>. Its current status is <strong>Under review</strong>. Our team will verify the information and contact you when a decision is made.",
+        details: "Application status: <strong>Under review</strong>",
+      });
+      await sendTransactionalEmail({ to: email, subject, text, html });
+    } catch (emailError) {
+      emailSent = false;
+      console.error("Seller application confirmation email failed:", emailError.message);
+    }
+
     return res.status(201).json({
-      message: "Seller application submitted successfully. You can log in after your application is approved.",
+      message: "Your seller application has been received and is currently under review.",
       status: "pending",
+      emailSent,
     });
   } catch (error) {
     if (error.code === 11000) return res.status(409).json({ message: "A seller application already exists for this email." });
@@ -188,7 +280,7 @@ router.get("/me", async (req, res) => {
 router.get("/review/pending", requireSellerReviewer, async (_req, res) => {
   try {
     const applications = await SellerApplication.find({ status: "pending" })
-      .select("ownerName businessName email phone businessType address website description status createdAt")
+      .select("ownerName businessName email phone businessType address legalBusinessName registrationType registrationNumber gstin productCategories yearsInBusiness warehouseAddress returnPolicy supportContact proofDocument website description status createdAt")
       .sort({ createdAt: 1 })
       .lean();
 
@@ -199,10 +291,35 @@ router.get("/review/pending", requireSellerReviewer, async (_req, res) => {
   }
 });
 
+router.get("/review/:id/document", requireSellerReviewer, async (req, res) => {
+  try {
+    if (!/^[a-f\d]{24}$/i.test(req.params.id)) {
+      return res.status(400).json({ message: "A valid seller application ID is required." });
+    }
+    const application = await SellerApplication.findById(req.params.id).select("proofDocument").lean();
+    if (!application || !application.proofDocument?.fileId) {
+      return res.status(404).json({ message: "No proof document was uploaded for this application." });
+    }
+    const bucket = new mongoose.mongo.GridFSBucket(mongoose.connection.db, { bucketName: "sellerProofs" });
+    const file = await bucket.find({ _id: application.proofDocument.fileId }).next();
+    if (!file) return res.status(404).json({ message: "The proof document could not be found." });
+    const storedMimeType = file.contentType || file.metadata?.mimeType;
+    const mimeType = ["application/pdf", "image/jpeg", "image/png"].includes(storedMimeType) ? storedMimeType : "application/octet-stream";
+    res.setHeader("Content-Type", mimeType);
+    res.setHeader("Content-Disposition", 'inline; filename="seller-proof-' + req.params.id + '"');
+    res.setHeader("Cache-Control", "no-store, private");
+    return bucket.openDownloadStream(file._id).pipe(res);
+  } catch (error) {
+    console.error("Seller proof download failed:", error.message);
+    return res.status(500).json({ message: "Unable to open the proof document right now." });
+  }
+});
+
 router.patch("/review/:id", requireSellerReviewer, async (req, res) => {
   try {
     const { id } = req.params;
     const { status } = req.body || {};
+    const reviewerNote = typeof req.body?.reviewerNote === "string" ? req.body.reviewerNote.trim() : "";
 
     if (!/^[a-f\d]{24}$/i.test(id)) {
       return res.status(400).json({ message: "A valid seller application ID is required." });
@@ -210,15 +327,18 @@ router.patch("/review/:id", requireSellerReviewer, async (req, res) => {
     if (!["approved", "rejected"].includes(status)) {
       return res.status(400).json({ message: "Status must be either approved or rejected." });
     }
+    if (reviewerNote.length > 1000 || (status === "rejected" && !reviewerNote)) {
+      return res.status(400).json({ message: "Please provide a rejection reason (maximum 1000 characters)." });
+    }
 
     // Only pending applications can be reviewed. This prevents a later request
     // from silently reversing a decision already recorded for the application.
     const application = await SellerApplication.findOneAndUpdate(
       { _id: id, status: "pending" },
-      { $set: { status, reviewedAt: new Date() } },
+      { $set: { status, reviewerNote, reviewedAt: new Date() } },
       { new: true, runValidators: true }
     )
-      .select("ownerName businessName email phone businessType address website description status createdAt reviewedAt")
+      .select("ownerName businessName email phone businessType address legalBusinessName registrationType registrationNumber gstin productCategories yearsInBusiness warehouseAddress returnPolicy supportContact proofDocument website description reviewerNote status createdAt reviewedAt")
       .lean();
 
     if (!application) {
@@ -232,11 +352,35 @@ router.patch("/review/:id", requireSellerReviewer, async (req, res) => {
       });
     }
 
+    let emailSent = true;
+    try {
+      const approved = status === "approved";
+      const subject = approved ? "Your VISIONFORGE seller application is approved" : "Update on your VISIONFORGE seller application";
+      const safeNote = reviewerNote.replace(/[&<>"]/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[char]));
+      const message = approved
+        ? "Your seller application for <strong>" + escapeHtml(application.businessName) + "</strong> has been approved. You can now sign in to your seller account."
+        : "After reviewing your application for <strong>" + escapeHtml(application.businessName) + "</strong>, we are unable to approve it at this time.";
+      const text = approved
+        ? "Hello " + application.ownerName + ",\n\nYour VISIONFORGE seller application for " + application.businessName + " has been approved. Sign in at https://visionforge-lemon.vercel.app/seller/login.\n\nVISIONFORGE"
+        : "Hello " + application.ownerName + ",\n\nYour VISIONFORGE seller application for " + application.businessName + " was not approved at this time. Review note: " + reviewerNote + "\n\nVISIONFORGE";
+      const html = sellerEmailTemplate({
+        title: approved ? "Your seller application is approved" : "An update about your seller application",
+        greeting: application.ownerName,
+        message,
+        details: approved ? "Status: <strong>Approved</strong>" : "Status: <strong>Not approved</strong><br/><br/>Review note: " + safeNote,
+      });
+      await sendTransactionalEmail({ to: application.email, subject, text, html });
+    } catch (emailError) {
+      emailSent = false;
+      console.error("Seller decision email failed:", emailError.message);
+    }
+
     return res.json({
       message: status === "approved"
         ? "Seller application approved. The seller can now sign in."
         : "Seller application rejected.",
       application,
+      emailSent,
     });
   } catch (error) {
     console.error("Reviewing seller application failed:", error.message);

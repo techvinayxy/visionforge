@@ -55,6 +55,10 @@ function AdminSellerApprovals() {
 
   async function reviewApplication(application, status) {
     const action = status === "approved" ? "approve" : "reject";
+    const reviewerNote = status === "rejected"
+      ? (window.prompt("Enter the reason for rejecting this application:") || "").trim()
+      : "";
+    if (status === "rejected" && !reviewerNote) return;
     const confirmed = window.confirm(`${action === "approve" ? "Approve" : "Reject"} the seller application for ${application.businessName}?`);
     if (!confirmed) return;
 
@@ -68,16 +72,42 @@ function AdminSellerApprovals() {
           "Content-Type": "application/json",
           Authorization: `Bearer ${secret}`,
         },
-        body: JSON.stringify({ status }),
+        body: JSON.stringify({ status, reviewerNote }),
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.message || `Unable to ${action} this application.`);
       setApplications((current) => current.filter((item) => item._id !== application._id));
-      setNotice(`${application.businessName}: ${data.message || `Application ${status}.`}`);
+      setNotice(`${application.businessName}: ${data.message || `Application ${status}.`} ${data.emailSent === false ? "Email could not be sent; check the backend email configuration." : "Notification email sent."}`);
     } catch (err) {
       setError(err.message || `Unable to ${action} this application.`);
     } finally {
       setBusyId("");
+    }
+  }
+
+  async function openProofDocument(application) {
+    setError("");
+    const documentWindow = window.open("about:blank", "_blank");
+    if (!documentWindow) {
+      setError("Allow pop-ups for this site to preview the proof document.");
+      return;
+    }
+    documentWindow.opener = null;
+    try {
+      const response = await fetch(`${API_BASE_URL}/api/sellers/review/${application._id}/document`, {
+        headers: { Authorization: `Bearer ${secret}` },
+        cache: "no-store",
+      });
+      if (!response.ok) {
+        const data = await response.json().catch(() => ({}));
+        throw new Error(data.message || "Unable to open the proof document.");
+      }
+      const fileUrl = URL.createObjectURL(await response.blob());
+      documentWindow.location.href = fileUrl;
+      window.setTimeout(() => URL.revokeObjectURL(fileUrl), 60000);
+    } catch (err) {
+      documentWindow.close();
+      setError(err.message || "Unable to open the proof document.");
     }
   }
 
@@ -165,6 +195,16 @@ function AdminSellerApprovals() {
                       <div><span>Business email</span><a href={`mailto:${application.email}`}>{application.email}</a></div>
                       <div><span>Phone</span><a href={`tel:${application.phone}`}>{application.phone}</a></div>
                       <div><span>Business type</span><strong>{application.businessType}</strong></div>
+                      <div><span>Legal business name</span><strong>{application.legalBusinessName || "Not provided"}</strong></div>
+                      <div><span>Registration type</span><strong>{application.registrationType || "Not provided"}</strong></div>
+                      <div><span>Registration number</span><strong>{application.registrationNumber || "Not provided"}</strong></div>
+                      <div><span>GSTIN</span><strong>{application.gstin || "Not provided"}</strong></div>
+                      <div><span>Years in business</span><strong>{application.yearsInBusiness ?? "Not provided"}</strong></div>
+                      <div><span>Product categories</span><strong>{application.productCategories || "Not provided"}</strong></div>
+                      <div className="admin-review-address"><span>Warehouse / dispatch address</span><strong>{application.warehouseAddress || "Not provided"}</strong></div>
+                      <div className="admin-review-description"><span>Return / replacement policy</span><p>{application.returnPolicy || "Not provided"}</p></div>
+                      <div><span>Customer support contact</span><strong>{application.supportContact || "Not provided"}</strong></div>
+                      <div><span>Business proof document</span>{application.proofDocument?.fileId ? <button type="button" onClick={() => openProofDocument(application)}>Open uploaded proof ({Math.max(1, Math.round(application.proofDocument.size / 1024))} KB)</button> : <strong>Not uploaded</strong>}</div>
                       <div><span>Website</span>{application.website ? <a href={application.website} target="_blank" rel="noreferrer">{application.website}</a> : <strong>Not provided</strong>}</div>
                       <div className="admin-review-address"><span>Business address</span><strong>{application.address}</strong></div>
                       <div className="admin-review-description"><span>Planned products / description</span><p>{application.description || "Not provided"}</p></div>

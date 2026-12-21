@@ -7,6 +7,7 @@ const SellerProduct = require("../models/SellerProduct");
 
 const router = express.Router();
 const categories = ["Gaming PCs", "Graphics Cards", "Processors", "Motherboards", "RAM", "Storage", "Laptops", "Mobiles", "Accessories"];
+const productCategoryGroup = (category) => ["Graphics Cards", "Processors", "Motherboards", "RAM", "Storage"].includes(category) ? "PC components" : category;
 
 async function requireSeller(req, res, next) {
   try {
@@ -16,9 +17,10 @@ async function requireSeller(req, res, next) {
     try { payload = jwt.verify(match[1], process.env.JWT_SECRET); }
     catch { return res.status(401).json({ message: "Your seller session has expired. Please sign in again." }); }
     if (payload.role !== "seller" || !mongoose.isValidObjectId(payload.sub)) return res.status(403).json({ message: "Seller access is required." });
-    const seller = await SellerApplication.findById(payload.sub).select("_id status");
+    const seller = await SellerApplication.findById(payload.sub).select("_id status approvedCategories");
     if (!seller || seller.status !== "approved") return res.status(403).json({ message: "An approved seller account is required." });
     req.sellerId = seller._id;
+    req.sellerCategories = seller.approvedCategories || [];
     return next();
   } catch (error) {
     console.error("Seller authorization failed:", error.message);
@@ -88,6 +90,8 @@ router.get("/mine", requireSeller, async (req, res) => {
 router.post("/", requireSeller, async (req, res) => {
   const product = validateProduct(req.body || {});
   if (!product) return res.status(400).json({ message: "Enter a valid product name, category, description, price, stock and up to 8 valid image URLs." });
+  if (req.sellerCategories.length && !req.sellerCategories.includes(productCategoryGroup(product.category))) return res.status(403).json({ message: "This product category is not included in the categories approved for your seller account. Contact VISIONFORGE support to request a category change." });
+  if (!req.sellerCategories.length) return res.status(403).json({ message: "Your seller account has no approved marketplace categories. Please contact VISIONFORGE support." });
   try {
     const created = await SellerProduct.create({ ...product, seller: req.sellerId, status: "pending" });
     return res.status(201).json({ message: "Product submitted for VISIONFORGE review. It will not appear in the marketplace until approved.", product: created });
@@ -101,6 +105,7 @@ router.patch("/:id", requireSeller, async (req, res) => {
   if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ message: "A valid product ID is required." });
   const product = validateProduct(req.body || {});
   if (!product) return res.status(400).json({ message: "Enter valid product details." });
+  if (!req.sellerCategories.length || !req.sellerCategories.includes(productCategoryGroup(product.category))) return res.status(403).json({ message: "This product category is not included in the categories approved for your seller account. Contact VISIONFORGE support to request a category change." });
   try {
     const updated = await SellerProduct.findOneAndUpdate(
       { _id: req.params.id, seller: req.sellerId, status: { $in: ["pending", "rejected", "approved"] } },

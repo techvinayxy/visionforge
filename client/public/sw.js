@@ -1,5 +1,5 @@
-const CACHE_NAME = "visionforge-pwa-v1";
-const APP_SHELL = ["/", "/favicon.svg"];
+const CACHE_NAME = "visionforge-pwa-v2";
+const APP_SHELL = ["/", "/icon-192.svg", "/icon-512.svg", "/favicon.svg"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -44,7 +44,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Cache versioned frontend assets only. Product and account data remain network-driven.
+  // Cache frontend assets only. Product and account data remain network-driven.
   if (/\.(?:js|css|svg|woff2?)$/i.test(url.pathname)) {
     event.respondWith(
       caches.match(request).then((cached) => {

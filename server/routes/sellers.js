@@ -244,6 +244,7 @@ router.patch("/review/:id", requireSellerReviewer, async (req, res) => {
   try {
     const { id } = req.params;
     const { status } = req.body || {};
+    const reviewerNote = typeof req.body?.reviewerNote === "string" ? req.body.reviewerNote.trim() : "";
 
     if (!/^[a-f\d]{24}$/i.test(id)) {
       return res.status(400).json({ message: "A valid seller application ID is required." });
@@ -251,15 +252,18 @@ router.patch("/review/:id", requireSellerReviewer, async (req, res) => {
     if (!["approved", "rejected"].includes(status)) {
       return res.status(400).json({ message: "Status must be either approved or rejected." });
     }
+    if (reviewerNote.length > 1000 || (status === "rejected" && !reviewerNote)) {
+      return res.status(400).json({ message: "Please provide a rejection reason (maximum 1000 characters)." });
+    }
 
     // Only pending applications can be reviewed. This prevents a later request
     // from silently reversing a decision already recorded for the application.
     const application = await SellerApplication.findOneAndUpdate(
       { _id: id, status: "pending" },
-      { $set: { status, reviewedAt: new Date() } },
+      { $set: { status, reviewerNote, reviewedAt: new Date() } },
       { new: true, runValidators: true }
     )
-      .select("ownerName businessName email phone businessType address website description status createdAt reviewedAt")
+      .select("ownerName businessName email phone businessType address legalBusinessName registrationType registrationNumber gstin productCategories yearsInBusiness warehouseAddress returnPolicy supportContact proofDocumentUrl website description reviewerNote status createdAt reviewedAt")
       .lean();
 
     if (!application) {
@@ -273,11 +277,35 @@ router.patch("/review/:id", requireSellerReviewer, async (req, res) => {
       });
     }
 
+    let emailSent = true;
+    try {
+      const approved = status === "approved";
+      const subject = approved ? "Your VISIONFORGE seller application is approved" : "Update on your VISIONFORGE seller application";
+      const safeNote = reviewerNote.replace(/[&<>"]/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[char]));
+      const message = approved
+        ? "Your seller application for <strong>" + application.businessName + "</strong> has been approved. You can now sign in to your seller account."
+        : "After reviewing your application for <strong>" + application.businessName + "</strong>, we are unable to approve it at this time.";
+      const text = approved
+        ? "Hello " + application.ownerName + ",\n\nYour VISIONFORGE seller application for " + application.businessName + " has been approved. Sign in at https://visionforge-lemon.vercel.app/seller/login.\n\nVISIONFORGE"
+        : "Hello " + application.ownerName + ",\n\nYour VISIONFORGE seller application for " + application.businessName + " was not approved at this time. Review note: " + reviewerNote + "\n\nVISIONFORGE";
+      const html = sellerEmailTemplate({
+        title: approved ? "Your seller application is approved" : "An update about your seller application",
+        greeting: application.ownerName,
+        message,
+        details: approved ? "Status: <strong>Approved</strong>" : "Status: <strong>Not approved</strong><br/><br/>Review note: " + safeNote,
+      });
+      await sendTransactionalEmail({ to: application.email, subject, text, html });
+    } catch (emailError) {
+      emailSent = false;
+      console.error("Seller decision email failed:", emailError.message);
+    }
+
     return res.json({
       message: status === "approved"
         ? "Seller application approved. The seller can now sign in."
         : "Seller application rejected.",
       application,
+      emailSent,
     });
   } catch (error) {
     console.error("Reviewing seller application failed:", error.message);

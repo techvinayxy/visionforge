@@ -31,7 +31,7 @@ export default function Checkout() {
   const checkoutKeyRef = useRef("");
 
   const orderItems = useMemo(() => cartItems.map((item) => ({
-    productId: Number(item.id ?? item._id),
+    productId: String(item.id ?? item._id),
     quantity: Math.max(1, Number(item.quantity) || 1),
   })), [cartItems]);
 

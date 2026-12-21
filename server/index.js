@@ -9,6 +9,7 @@ const assistantRoutes = require("./routes/assistant");
 const stockNotificationRoutes = require("./routes/stockNotifications");
 const inventoryRoutes = require("./routes/inventory");
 const orderRoutes = require("./routes/orders");
+const sellerProductRoutes = require("./routes/sellerProducts");
 
 const app = express();
 app.set("trust proxy", 1);
@@ -118,6 +119,7 @@ app.use(async (_req, res, next) => {
 
 app.use("/api/auth", authRoutes);
 app.use("/api/sellers", sellerRoutes);
+app.use("/api/seller-products", sellerProductRoutes);
 app.use("/api/assistant", assistantRoutes);
 // Register the public subscribe path explicitly at app level so Vercel's
 // Express route discovery exposes the preflight and POST endpoints reliably.

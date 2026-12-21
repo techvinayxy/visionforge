@@ -9,6 +9,7 @@ const API_BASE_URL = (
 
 export function InventoryProvider({ children }) {
   const [inventoryById, setInventoryById] = useState({});
+  const [sellerProducts, setSellerProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -16,18 +17,20 @@ export function InventoryProvider({ children }) {
     setLoading(true);
     setError("");
     try {
-      const response = await fetch(`${API_BASE_URL}/api/inventory`);
+      const [response, sellerResponse] = await Promise.all([
+        fetch(`${API_BASE_URL}/api/inventory`),
+        fetch(`${API_BASE_URL}/api/seller-products/approved`),
+      ]);
       const result = await response.json().catch(() => ({}));
-      if (!response.ok) {
-        throw new Error(result.message || "Unable to load live stock.");
-      }
+      const sellerResult = await sellerResponse.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.message || "Unable to load live stock.");
+      if (!sellerResponse.ok) throw new Error(sellerResult.message || "Unable to load seller listings.");
 
       const nextInventory = {};
       for (const item of Array.isArray(result.inventory) ? result.inventory : []) {
-        const productId = Number(item.productId);
+        const productId = String(item.productId ?? "");
         const stock = Number(item.stock);
-        if (Number.isInteger(productId) && productId > 0 &&
-            Number.isSafeInteger(stock) && stock >= 0) {
+        if (productId && Number.isSafeInteger(stock) && stock >= 0) {
           nextInventory[String(productId)] = {
             stock,
             productName: item.productName || "",
@@ -35,7 +38,16 @@ export function InventoryProvider({ children }) {
           };
         }
       }
+      const approvedSellerProducts = Array.isArray(sellerResult.products) ? sellerResult.products : [];
+      for (const product of approvedSellerProducts) {
+        const id = String(product.id || "");
+        const stock = Number(product.stock);
+        if (id.startsWith("seller_") && Number.isSafeInteger(stock) && stock >= 0) {
+          nextInventory[id] = { stock, productName: product.name || "", updatedAt: product.updatedAt || null };
+        }
+      }
       setInventoryById(nextInventory);
+      setSellerProducts(approvedSellerProducts);
       return nextInventory;
     } catch (requestError) {
       setError(requestError.message || "Unable to load live stock.");
@@ -58,15 +70,15 @@ export function InventoryProvider({ children }) {
       const record = inventoryById[String(productId)];
       return record ? record.stock : null;
     },
-    products: catalogue.map((product) => {
+    products: [...catalogue, ...sellerProducts].map((product) => {
       const record = inventoryById[String(product.id)];
       return {
         ...product,
-        stock: record ? record.stock : null,
-        inventoryConfigured: Boolean(record),
+        stock: record ? record.stock : (String(product.id).startsWith("seller_") ? Number(product.stock) : null),
+        inventoryConfigured: Boolean(record) || String(product.id).startsWith("seller_"),
       };
     }),
-  }), [inventoryById, loading, error, refreshInventory]);
+  }), [inventoryById, sellerProducts, loading, error, refreshInventory]);
 
   return (
     <InventoryContext.Provider value={value}>

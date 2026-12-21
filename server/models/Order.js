@@ -1,7 +1,7 @@
 const mongoose = require("mongoose");
 
 const orderItemSchema = new mongoose.Schema({
-  productId: { type: Number, required: true },
+  productId: { type: String, required: true },
   name: { type: String, required: true, trim: true, maxlength: 180 },
   image: { type: String, default: "" },
   category: { type: String, default: "" },

@@ -1,0 +1,22 @@
+{
+  "id": "/",
+  "name": "VISIONFORGE — Build. Power. Create.",
+  "short_name": "VISIONFORGE",
+  "description": "Shop gaming PCs, PC components, laptops, mobiles and accessories.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#0f1115",
+  "theme_color": "#0f1115",
+  "categories": ["shopping", "technology"],
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

@@ -10,9 +10,23 @@ const stockNotificationRoutes = require("./routes/stockNotifications");
 const inventoryRoutes = require("./routes/inventory");
 const orderRoutes = require("./routes/orders");
 const sellerProductRoutes = require("./routes/sellerProducts");
+const createApiRateLimit = require("./middleware/apiRateLimit");
 
 const app = express();
 app.set("trust proxy", 1);
+
+// Baseline browser security headers. HSTS is sent only over HTTPS.
+app.use((req, res, next) => {
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("X-Frame-Options", "DENY");
+  res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+  res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+  res.setHeader("Cache-Control", "no-store");
+  if (req.secure || req.headers["x-forwarded-proto"] === "https") {
+    res.setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+  }
+  next();
+});
 
 const PORT = process.env.PORT || 5000;
 let databaseConnectionPromise;
@@ -37,7 +51,7 @@ function isAllowedOrigin(origin) {
   if (allowedOrigins.has(normalizedOrigin)) return true;
 
   // Permit this project's Vercel preview deployments, but no unrelated Vercel sites.
-  return /^https:\/\/visionforge-[a-z0-9-]+\.vercel\.app$/i.test(normalizedOrigin);
+  return /^https:\/\/visionforge-[a-z0-9-]+-vision-04e6c4c9\.vercel\.app$/i.test(normalizedOrigin);
 }
 
 // Handle CORS before database initialization so OPTIONS preflights never wait
@@ -117,17 +131,17 @@ app.use(async (_req, res, next) => {
   }
 });
 
-app.use("/api/auth", authRoutes);
-app.use("/api/sellers", sellerRoutes);
-app.use("/api/seller-products", sellerProductRoutes);
-app.use("/api/assistant", assistantRoutes);
+app.use("/api/auth", createApiRateLimit({ scope: "auth", limit: 20, windowMs: 15 * 60 * 1000 }), authRoutes);
+app.use("/api/sellers", createApiRateLimit({ scope: "seller", limit: 40, windowMs: 15 * 60 * 1000 }), sellerRoutes);
+app.use("/api/seller-products", createApiRateLimit({ scope: "seller-products", limit: 60, windowMs: 15 * 60 * 1000 }), sellerProductRoutes);
+app.use("/api/assistant", createApiRateLimit({ scope: "assistant", limit: 10, windowMs: 60 * 1000 }), assistantRoutes);
 // Register the public subscribe path explicitly at app level so Vercel's
 // Express route discovery exposes the preflight and POST endpoints reliably.
 app.options("/api/stock-notifications/subscribe", (_req, res) => res.status(204).end());
-app.post("/api/stock-notifications/subscribe", stockNotificationRoutes.subscribeToStockNotifications);
+app.post("/api/stock-notifications/subscribe", createApiRateLimit({ scope: "stock-notifications", limit: 5, windowMs: 60 * 60 * 1000 }), stockNotificationRoutes.subscribeToStockNotifications);
 app.use("/api/stock-notifications", stockNotificationRoutes);
-app.use("/api/inventory", inventoryRoutes);
-app.use("/api/orders", orderRoutes);
+app.use("/api/inventory", createApiRateLimit({ scope: "inventory", limit: 60, windowMs: 15 * 60 * 1000 }), inventoryRoutes);
+app.use("/api/orders", createApiRateLimit({ scope: "orders", limit: 20, windowMs: 15 * 60 * 1000 }), orderRoutes);
 
 app.use((error, _req, res, next) => {
   if (res.headersSent) {

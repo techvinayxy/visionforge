@@ -14,7 +14,7 @@ This is a code-level review. It is not a penetration test and does not prove the
 
 1. Added a MongoDB-backed, fixed-window API rate limiter. Counters are shared across warm/serverless instances through MongoDB and expire through a TTL index.
 2. Applied separate limits to authentication, seller operations/review, seller products, AI assistant, inventory, orders, and stock-notification subscription routes.
-3. Added baseline response headers: `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, and HTTPS-only HSTS. API responses are marked `no-store`.
+3. Added baseline security headers to both the Express API and the Vercel-served frontend: `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, and HSTS. API responses are marked `no-store`.
 4. Added automated tests for rate-limit allow and reject behaviour.
 
 ## Findings requiring further work
@@ -43,7 +43,7 @@ Baseline headers are now set by the API. A restrictive Content Security Policy h
 
 ## Verification still required
 
-- Run backend tests and dependency/security scans in CI.
+- Execute the newly added backend tests and dependency/security scans in CI; test execution has not yet been verified in this environment.
 - Review every route and frontend rendering sink for IDOR, XSS, and privilege escalation.
 - Validate production environment variables and rotate any secret that may have been exposed.
 - Test rate limiting through the deployed Vercel/MongoDB configuration.

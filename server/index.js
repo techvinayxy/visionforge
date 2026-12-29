@@ -10,9 +10,23 @@ const stockNotificationRoutes = require("./routes/stockNotifications");
 const inventoryRoutes = require("./routes/inventory");
 const orderRoutes = require("./routes/orders");
 const sellerProductRoutes = require("./routes/sellerProducts");
+const createApiRateLimit = require("./middleware/apiRateLimit");
 
 const app = express();
 app.set("trust proxy", 1);
+
+// Baseline browser security headers. HSTS is sent only over HTTPS.
+app.use((req, res, next) => {
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("X-Frame-Options", "DENY");
+  res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+  res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+  res.setHeader("Cache-Control", "no-store");
+  if (req.secure || req.headers["x-forwarded-proto"] === "https") {
+    res.setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+  }
+  next();
+});
 
 const PORT = process.env.PORT || 5000;
 let databaseConnectionPromise;
@@ -117,6 +131,10 @@ app.use(async (_req, res, next) => {
   }
 });
 
+authRoutes.use(createApiRateLimit({ scope: "auth", limit: 20, windowMs: 15 * 60 * 1000 }));
+sellerRoutes.use(createApiRateLimit({ scope: "seller", limit: 40, windowMs: 15 * 60 * 1000 }));
+sellerProductRoutes.use(createApiRateLimit({ scope: "seller-products", limit: 60, windowMs: 15 * 60 * 1000 }));
+assistantRoutes.use(createApiRateLimit({ scope: "assistant", limit: 10, windowMs: 60 * 1000 }));
 app.use("/api/auth", authRoutes);
 app.use("/api/sellers", sellerRoutes);
 app.use("/api/seller-products", sellerProductRoutes);
@@ -124,8 +142,10 @@ app.use("/api/assistant", assistantRoutes);
 // Register the public subscribe path explicitly at app level so Vercel's
 // Express route discovery exposes the preflight and POST endpoints reliably.
 app.options("/api/stock-notifications/subscribe", (_req, res) => res.status(204).end());
-app.post("/api/stock-notifications/subscribe", stockNotificationRoutes.subscribeToStockNotifications);
+app.post("/api/stock-notifications/subscribe", createApiRateLimit({ scope: "stock-notifications", limit: 5, windowMs: 60 * 60 * 1000 }), stockNotificationRoutes.subscribeToStockNotifications);
 app.use("/api/stock-notifications", stockNotificationRoutes);
+inventoryRoutes.use(createApiRateLimit({ scope: "inventory", limit: 60, windowMs: 15 * 60 * 1000 }));
+orderRoutes.use(createApiRateLimit({ scope: "orders", limit: 20, windowMs: 15 * 60 * 1000 }));
 app.use("/api/inventory", inventoryRoutes);
 app.use("/api/orders", orderRoutes);
 

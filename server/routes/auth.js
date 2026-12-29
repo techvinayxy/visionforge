@@ -473,54 +473,59 @@ router.post("/resend-otp", async (req, res) => {
       });
     }
 
-    const pending = await PendingRegistration.findOne({ email }).select(
-      "+otpHash +passwordHash"
+    const now = new Date();
+    const otp = generateOtp();
+    const otpHashValue = hashOtp(email, otp);
+
+    // Reserve the resend atomically before sending. Concurrent requests can
+    // no longer pass the same cooldown/resendCount check and issue multiple
+    // different OTPs. The previous OTP is invalidated when the reservation wins.
+    const pending = await PendingRegistration.findOneAndUpdate(
+      {
+        email,
+        expiresAt: { $gt: now },
+        resendAvailableAt: { $lte: now },
+        resendCount: { $lt: MAX_RESENDS },
+      },
+      {
+        $set: {
+          otpHash: otpHashValue,
+          expiresAt: new Date(now.getTime() + OTP_EXPIRY_MS),
+          resendAvailableAt: new Date(now.getTime() + RESEND_COOLDOWN_MS),
+          attempts: 0,
+        },
+        $inc: { resendCount: 1 },
+      },
+      { new: true, runValidators: true }
     );
 
     if (!pending) {
-      return res.status(404).json({
-        message: "Pending registration not found. Please register again.",
-      });
-    }
-
-    if (pending.expiresAt.getTime() <= Date.now()) {
-      await PendingRegistration.deleteOne({ _id: pending._id });
-
-      return res.status(400).json({
-        message: "Verification code expired. Please register again.",
-      });
-    }
-
-    const waitMs = pending.resendAvailableAt.getTime() - Date.now();
-
-    if (waitMs > 0) {
+      const current = await PendingRegistration.findOne({ email }).select("expiresAt resendAvailableAt resendCount").lean();
+      if (!current || current.expiresAt.getTime() <= Date.now()) {
+        return res.status(404).json({
+          message: "Pending registration not found or the code has expired. Please register again.",
+        });
+      }
+      if (current.resendCount >= MAX_RESENDS) {
+        return res.status(429).json({
+          message: "Resend limit reached. Please register again.",
+        });
+      }
+      const waitMs = current.resendAvailableAt.getTime() - Date.now();
       return res.status(429).json({
         message: "Please wait before requesting another code.",
-        retryAfterSeconds: Math.ceil(waitMs / 1000),
+        retryAfterSeconds: Math.max(1, Math.ceil(waitMs / 1000)),
       });
     }
 
-    if (pending.resendCount >= MAX_RESENDS) {
-      await PendingRegistration.deleteOne({ _id: pending._id });
-
-      return res.status(429).json({
-        message: "Resend limit reached. Please register again.",
+    try {
+      await sendOtpEmail(email, otp);
+    } catch (emailError) {
+      console.error("OTP resend email failed:", emailError.message);
+      return res.status(503).json({
+        message: "Unable to send a new verification code right now. Please wait before trying again.",
       });
     }
-
-    const otp = generateOtp();
-    const now = Date.now();
-
-    // Send first. Keep the existing code valid if sending fails.
-    await sendOtpEmail(email, otp);
-
-    pending.otpHash = hashOtp(email, otp);
-    pending.expiresAt = new Date(now + OTP_EXPIRY_MS);
-    pending.resendAvailableAt = new Date(now + RESEND_COOLDOWN_MS);
-    pending.attempts = 0;
-    pending.resendCount += 1;
-
-    await pending.save();
 
     return res.json({
       message: "A new verification code has been sent.",
@@ -531,7 +536,7 @@ router.post("/resend-otp", async (req, res) => {
     console.error("OTP resend failed:", error.message);
 
     return res.status(503).json({
-      message: "Unable to resend the code right now. Please try again later.",
+      message: "Unable to resend the code right now. Please try again.",
     });
   }
 });

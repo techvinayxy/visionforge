@@ -51,7 +51,7 @@ function isAllowedOrigin(origin) {
   if (allowedOrigins.has(normalizedOrigin)) return true;
 
   // Permit this project's Vercel preview deployments, but no unrelated Vercel sites.
-  return /^https:\/\/visionforge-[a-z0-9-]+\.vercel\.app$/i.test(normalizedOrigin);
+  return /^https:\/\/visionforge-[a-z0-9-]+-vision-04e6c4c9\.vercel\.app$/i.test(normalizedOrigin);
 }
 
 // Handle CORS before database initialization so OPTIONS preflights never wait

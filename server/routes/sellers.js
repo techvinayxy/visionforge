@@ -326,15 +326,39 @@ router.get("/review/:id/document", requireSellerReviewer, async (req, res) => {
 });
 
 router.post("/review/:id/send-reminder", requireSellerReviewer, async (req, res) => {
+  let claimedAt = null;
   try {
     const { id } = req.params;
-    if (!/^[a-f\d]{24}$/i.test(id)) return res.status(400).json({ message: "A valid seller application ID is required." });
+    if (!/^[a-f\\d]{24}$/i.test(id)) return res.status(400).json({ message: "A valid seller application ID is required." });
 
-    const application = await SellerApplication.findOne({ _id: id, status: "pending" });
+    const application = await SellerApplication.findOne({ _id: id, status: "pending" })
+      .select("ownerName businessName email createdAt reviewReminderSentAt")
+      .lean();
     if (!application) return res.status(404).json({ message: "Pending seller application not found." });
+
     const overdueAt = new Date(application.createdAt).getTime() + 12 * 60 * 60 * 1000;
     if (Date.now() < overdueAt) return res.status(409).json({ message: "This application has not reached the 12-hour review deadline yet." });
-    if (application.reviewReminderSentAt) return res.status(409).json({ message: "A review reminder email has already been sent for this application." });
+
+    // Claim the reminder before sending so concurrent reviewer requests cannot
+    // send duplicate emails. A stale claim can be recovered after 15 minutes
+    // if the server crashes between claiming and completing the send.
+    claimedAt = new Date();
+    const staleClaimBefore = new Date(Date.now() - 15 * 60 * 1000);
+    const claimed = await SellerApplication.findOneAndUpdate(
+      {
+        _id: id,
+        status: "pending",
+        createdAt: { $lte: new Date(Date.now() - 12 * 60 * 60 * 1000) },
+        $or: [
+          { reviewReminderSentAt: null },
+          { reviewReminderSentAt: { $lte: staleClaimBefore } },
+        ],
+      },
+      { $set: { reviewReminderSentAt: claimedAt } },
+      { new: true }
+    ).select("_id reviewReminderSentAt");
+
+    if (!claimed) return res.status(409).json({ message: "A review reminder was already sent or is currently being processed. Refresh the dashboard." });
 
     const subject = "Update on your VISIONFORGE seller application";
     const text = "Hello " + application.ownerName + ",\\n\\nYour seller application for " + application.businessName + " is still under review. Our team is reviewing your details and will share an update as soon as possible.\\n\\nVISIONFORGE\\nBuild. Power. Create.";
@@ -344,16 +368,18 @@ router.post("/review/:id/send-reminder", requireSellerReviewer, async (req, res)
       message: "Your application for <strong>" + escapeHtml(application.businessName) + "</strong> is still awaiting a decision. We appreciate your patience while our team completes the review.",
       details: "Status: <strong>Pending review</strong>",
     });
-    await sendTransactionalEmail({ to: application.email, subject, text, html });
 
-    const updated = await SellerApplication.findOneAndUpdate(
-      { _id: id, status: "pending", reviewReminderSentAt: null },
-      { $set: { reviewReminderSentAt: new Date() } },
-      { new: true }
-    ).select("_id reviewReminderSentAt");
-    if (!updated) return res.status(409).json({ message: "The application changed while the reminder was being sent. Refresh the dashboard." });
-    return res.json({ message: "Review reminder email sent to " + application.email + ".", reviewReminderSentAt: updated.reviewReminderSentAt });
+    await sendTransactionalEmail({ to: application.email, subject, text, html });
+    return res.json({ message: "Review reminder email sent to " + application.email + ".", reviewReminderSentAt: claimedAt });
   } catch (error) {
+    if (claimedAt) {
+      await SellerApplication.updateOne(
+        { _id: req.params.id, status: "pending", reviewReminderSentAt: claimedAt },
+        { $set: { reviewReminderSentAt: null } }
+      ).catch((cleanupError) => {
+        console.error("Seller review reminder claim cleanup failed:", cleanupError.message);
+      });
+    }
     console.error("Seller review reminder failed:", error.message);
     return res.status(502).json({ message: "Unable to send the seller reminder email. Check the email provider configuration." });
   }

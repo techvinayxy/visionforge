@@ -421,23 +421,35 @@ router.post("/verify-otp", async (req, res) => {
       });
     }
 
-    if (await User.exists({ email })) {
-      await PendingRegistration.deleteOne({ _id: pending._id });
+    // Consume the matching OTP atomically before account creation. This
+    // makes the code single-use and prevents a concurrent resend from
+    // invalidating the code between comparison and account creation.
+    const consumedPending = await PendingRegistration.findOneAndDelete({
+      _id: pending._id,
+      otpHash: pending.otpHash,
+      expiresAt: { $gt: new Date() },
+      attempts: { $lt: MAX_ATTEMPTS },
+    }).select("+passwordHash");
 
+    if (!consumedPending) {
+      return res.status(400).json({
+        message: "This verification code is no longer valid. Please request a new one.",
+      });
+    }
+
+    if (await User.exists({ email })) {
       return res.status(409).json({
         message: "An account with this email already exists.",
       });
     }
 
     const user = await User.create({
-      firstName: pending.firstName,
-      surname: pending.surname,
-      email: pending.email,
-      passwordHash: pending.passwordHash,
+      firstName: consumedPending.firstName,
+      surname: consumedPending.surname,
+      email: consumedPending.email,
+      passwordHash: consumedPending.passwordHash,
       isEmailVerified: true,
     });
-
-    await PendingRegistration.deleteOne({ _id: pending._id });
 
     return res.status(201).json({
       message: "Email verified and account created successfully.",

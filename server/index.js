@@ -131,23 +131,17 @@ app.use(async (_req, res, next) => {
   }
 });
 
-authRoutes.use(createApiRateLimit({ scope: "auth", limit: 20, windowMs: 15 * 60 * 1000 }));
-sellerRoutes.use(createApiRateLimit({ scope: "seller", limit: 40, windowMs: 15 * 60 * 1000 }));
-sellerProductRoutes.use(createApiRateLimit({ scope: "seller-products", limit: 60, windowMs: 15 * 60 * 1000 }));
-assistantRoutes.use(createApiRateLimit({ scope: "assistant", limit: 10, windowMs: 60 * 1000 }));
-app.use("/api/auth", authRoutes);
-app.use("/api/sellers", sellerRoutes);
-app.use("/api/seller-products", sellerProductRoutes);
-app.use("/api/assistant", assistantRoutes);
+app.use("/api/auth", createApiRateLimit({ scope: "auth", limit: 20, windowMs: 15 * 60 * 1000 }), authRoutes);
+app.use("/api/sellers", createApiRateLimit({ scope: "seller", limit: 40, windowMs: 15 * 60 * 1000 }), sellerRoutes);
+app.use("/api/seller-products", createApiRateLimit({ scope: "seller-products", limit: 60, windowMs: 15 * 60 * 1000 }), sellerProductRoutes);
+app.use("/api/assistant", createApiRateLimit({ scope: "assistant", limit: 10, windowMs: 60 * 1000 }), assistantRoutes);
 // Register the public subscribe path explicitly at app level so Vercel's
 // Express route discovery exposes the preflight and POST endpoints reliably.
 app.options("/api/stock-notifications/subscribe", (_req, res) => res.status(204).end());
 app.post("/api/stock-notifications/subscribe", createApiRateLimit({ scope: "stock-notifications", limit: 5, windowMs: 60 * 60 * 1000 }), stockNotificationRoutes.subscribeToStockNotifications);
 app.use("/api/stock-notifications", stockNotificationRoutes);
-inventoryRoutes.use(createApiRateLimit({ scope: "inventory", limit: 60, windowMs: 15 * 60 * 1000 }));
-orderRoutes.use(createApiRateLimit({ scope: "orders", limit: 20, windowMs: 15 * 60 * 1000 }));
-app.use("/api/inventory", inventoryRoutes);
-app.use("/api/orders", orderRoutes);
+app.use("/api/inventory", createApiRateLimit({ scope: "inventory", limit: 60, windowMs: 15 * 60 * 1000 }), inventoryRoutes);
+app.use("/api/orders", createApiRateLimit({ scope: "orders", limit: 20, windowMs: 15 * 60 * 1000 }), orderRoutes);
 
 app.use((error, _req, res, next) => {
   if (res.headersSent) {

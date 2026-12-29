@@ -384,21 +384,40 @@ router.post("/verify-otp", async (req, res) => {
     const candidateHash = hashOtp(email, otp);
 
     if (!safeCompareHex(pending.otpHash, candidateHash)) {
-      pending.attempts += 1;
+      // Increment attempts atomically. A read-modify-save sequence lets
+      // concurrent requests overwrite each other and bypass the OTP limit.
+      const updatedPending = await PendingRegistration.findOneAndUpdate(
+        {
+          _id: pending._id,
+          otpHash: pending.otpHash,
+          expiresAt: { $gt: new Date() },
+          attempts: { $lt: MAX_ATTEMPTS },
+        },
+        { $inc: { attempts: 1 } },
+        { new: true, runValidators: true }
+      );
 
-      if (pending.attempts >= MAX_ATTEMPTS) {
-        await PendingRegistration.deleteOne({ _id: pending._id });
+      if (!updatedPending) {
+        return res.status(400).json({
+          message: "This verification code is no longer valid. Please request a new one.",
+        });
+      }
+
+      if (updatedPending.attempts >= MAX_ATTEMPTS) {
+        await PendingRegistration.deleteOne({
+          _id: updatedPending._id,
+          otpHash: updatedPending.otpHash,
+          attempts: { $gte: MAX_ATTEMPTS },
+        });
 
         return res.status(429).json({
           message: "Too many incorrect attempts. Please register again.",
         });
       }
 
-      await pending.save();
-
       return res.status(400).json({
         message: "Incorrect verification code.",
-        attemptsRemaining: MAX_ATTEMPTS - pending.attempts,
+        attemptsRemaining: MAX_ATTEMPTS - updatedPending.attempts,
       });
     }
 

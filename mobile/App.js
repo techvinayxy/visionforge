@@ -1,198 +1,364 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
-  ActivityIndicator,
-  BackHandler,
-  Pressable,
-  SafeAreaView,
-  StatusBar,
-  StyleSheet,
-  Text,
-  View,
+  ActivityIndicator, Image, KeyboardAvoidingView, Platform, Pressable,
+  SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, TextInput, View
 } from "react-native";
-import { WebView } from "react-native-webview";
+import * as SecureStore from "expo-secure-store";
+import catalogue from "../shared/catalogue.mjs";
 
-const WEBSITE_URL = "https://visionforge-lemon.vercel.app/?vfapp=1";
+const API = "https://visionforge-api.vercel.app";
+const LOGO = require("./assets/icon.png");
+const CATEGORIES = ["Gaming PCs", "PC Components", "Laptops", "Mobiles", "Accessories"];
+const PURPLE = "#8b45ff";
+const BG = "#080916";
+const PANEL = "#14152b";
+
+async function authRequest(path, payload) {
+  let response;
+  try {
+    response = await fetch(`${API}/api/auth/${path}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+  } catch {
+    throw new Error("Unable to connect. Check your internet and try again.");
+  }
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const error = new Error(data.message || "Something went wrong. Please try again.");
+    error.status = response.status;
+    error.retryAfterSeconds = data.retryAfterSeconds;
+    throw error;
+  }
+  return data;
+}
+
+function Brand({ compact = false }) {
+  return (
+    <View style={styles.brand}>
+      <Image source={LOGO} style={compact ? styles.brandIconSmall : styles.brandIcon} resizeMode="contain" />
+      <Text style={compact ? styles.brandNameSmall : styles.brandName}>VISION<Text style={styles.brandAccent}>FORGE</Text></Text>
+      {!compact && <Text style={styles.tagline}>BUILD. POWER. CREATE.</Text>}
+    </View>
+  );
+}
+
+function Field({ label, value, onChangeText, placeholder, secureTextEntry, keyboardType, autoCapitalize = "none", right, ...props }) {
+  return (
+    <View style={styles.fieldWrap}>
+      <Text style={styles.label}>{label}</Text>
+      <View style={styles.inputShell}>
+        <TextInput
+          style={styles.input}
+          value={value}
+          onChangeText={onChangeText}
+          placeholder={placeholder}
+          placeholderTextColor="#85849c"
+          secureTextEntry={secureTextEntry}
+          keyboardType={keyboardType}
+          autoCapitalize={autoCapitalize}
+          autoCorrect={false}
+          selectionColor="#b58aff"
+          {...props}
+        />
+        {right}
+      </View>
+    </View>
+  );
+}
+
+function PrimaryButton({ title, onPress, loading, disabled }) {
+  return (
+    <Pressable accessibilityRole="button" disabled={disabled || loading} onPress={onPress} style={({ pressed }) => [styles.primaryButton, (disabled || loading) && styles.disabledButton, pressed && styles.pressed]}>
+      {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.primaryButtonText}>{title}</Text>}
+    </Pressable>
+  );
+}
+
+function AuthShell({ children, onBack }) {
+  return (
+    <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+      <ScrollView contentContainerStyle={styles.authScroll} keyboardShouldPersistTaps="handled">
+        {onBack ? <Pressable onPress={onBack} style={styles.backButton}><Text style={styles.backText}>‹  Back</Text></Pressable> : null}
+        <Brand />
+        {children}
+      </ScrollView>
+    </KeyboardAvoidingView>
+  );
+}
 
 export default function App() {
-  const webViewRef = useRef(null);
-  const canGoBackRef = useRef(false);
-  const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState(false);
-  const [reloadKey, setReloadKey] = useState(0);
+  const [screen, setScreen] = useState("welcome");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [user, setUser] = useState(null);
+  const [token, setToken] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
+  const [cooldown, setCooldown] = useState(0);
+  const [otp, setOtp] = useState("");
+  const [form, setForm] = useState({ firstName: "", surname: "", email: "", password: "", confirmPassword: "" });
+  const [login, setLogin] = useState({ email: "", password: "" });
+  const [search, setSearch] = useState("");
+  const [category, setCategory] = useState("All");
+  const [tab, setTab] = useState("Home");
 
-  const retry = useCallback(() => {
-    setLoadError(false);
-    setLoading(true);
-    setReloadKey((value) => value + 1);
-  }, []);
-
-  const handleBack = useCallback(() => {
-    if (canGoBackRef.current && webViewRef.current) {
-      webViewRef.current.goBack();
-      return true;
-    }
-    return false;
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        const [savedToken, savedUser] = await Promise.all([
+          SecureStore.getItemAsync("vf-token"),
+          SecureStore.getItemAsync("vf-user"),
+        ]);
+        if (active && savedToken && savedUser) {
+          setToken(savedToken);
+          setUser(JSON.parse(savedUser));
+          setScreen("home");
+        }
+      } catch {
+        await SecureStore.deleteItemAsync("vf-token").catch(() => {});
+        await SecureStore.deleteItemAsync("vf-user").catch(() => {});
+      }
+    })();
+    return () => { active = false; };
   }, []);
 
   useEffect(() => {
-    const subscription = BackHandler.addEventListener(
-      "hardwareBackPress",
-      handleBack
-    );
-    return () => subscription.remove();
-  }, [handleBack]);
+    if (cooldown <= 0) return undefined;
+    const timer = setTimeout(() => setCooldown(value => Math.max(0, value - 1)), 1000);
+    return () => clearTimeout(timer);
+  }, [cooldown]);
 
+  const products = useMemo(() => {
+    const list = Array.isArray(catalogue) ? catalogue : [];
+    const term = search.trim().toLowerCase();
+    return list.filter(item => {
+      const matchesCategory = category === "All" || item.category === category;
+      const matchesSearch = !term || String(item.name || "").toLowerCase().includes(term);
+      return matchesCategory && matchesSearch;
+    }).slice(0, 30);
+  }, [search, category]);
+
+  async function saveSession(data) {
+    if (!data?.token || !data?.user) throw new Error("The server returned an incomplete login response.");
+    await Promise.all([
+      SecureStore.setItemAsync("vf-token", data.token),
+      SecureStore.setItemAsync("vf-user", JSON.stringify(data.user)),
+    ]);
+    setToken(data.token);
+    setUser(data.user);
+    setError("");
+    setNotice("");
+    setScreen("home");
+    setTab("Home");
+  }
+
+  async function handleLogin() {
+    setError(""); setNotice("");
+    if (!login.email.trim() || !login.password) return setError("Enter your email address and password.");
+    setBusy(true);
+    try {
+      const data = await authRequest("login", { email: login.email.trim().toLowerCase(), password: login.password });
+      await saveSession(data);
+    } catch (e) { setError(e.message); }
+    finally { setBusy(false); }
+  }
+
+  async function handleRegister() {
+    setError(""); setNotice("");
+    if (!form.firstName.trim() || !form.surname.trim()) return setError("Enter your first name and last name.");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) return setError("Enter a valid email address.");
+    if (form.password.length < 8) return setError("Password must be at least 8 characters.");
+    if (form.password !== form.confirmPassword) return setError("Passwords do not match.");
+    setBusy(true);
+    try {
+      const data = await authRequest("register", {
+        firstName: form.firstName.trim(), surname: form.surname.trim(),
+        email: form.email.trim().toLowerCase(), password: form.password,
+      });
+      setCooldown(data.resendAfterSeconds || 60);
+      setOtp("");
+      setNotice(data.message || "Verification code sent to your email.");
+      setScreen("otp");
+    } catch (e) {
+      if (e.status === 429) {
+        setCooldown(Math.max(0, e.retryAfterSeconds || 0));
+        setNotice(e.message);
+        setScreen("otp");
+      } else setError(e.message);
+    } finally { setBusy(false); }
+  }
+
+  async function handleVerify() {
+    setError(""); setNotice("");
+    if (!/^\d{6}$/.test(otp)) return setError("Enter the complete 6-digit code.");
+    setBusy(true);
+    try {
+      const data = await authRequest("verify-otp", { email: form.email.trim().toLowerCase(), otp });
+      await saveSession(data);
+    } catch (e) { setError(e.message); }
+    finally { setBusy(false); }
+  }
+
+  async function handleResend() {
+    setError(""); setNotice(""); setBusy(true);
+    try {
+      const data = await authRequest("resend-otp", { email: form.email.trim().toLowerCase() });
+      setCooldown(data.resendAfterSeconds || 60);
+      setOtp("");
+      setNotice(data.message || "A new verification code has been sent.");
+    } catch (e) {
+      setError(e.message);
+      if (e.retryAfterSeconds) setCooldown(e.retryAfterSeconds);
+    } finally { setBusy(false); }
+  }
+
+  async function logout() {
+    await Promise.all([
+      SecureStore.deleteItemAsync("vf-token"),
+      SecureStore.deleteItemAsync("vf-user"),
+    ]);
+    setToken(""); setUser(null); setLogin({ email: "", password: "" });
+    setScreen("welcome"); setTab("Home");
+  }
+
+  function goAuth(next) { setError(""); setNotice(""); setScreen(next); }
+
+  if (screen === "welcome") {
+    return (
+      <SafeAreaView style={styles.safe}>
+        <StatusBar barStyle="light-content" backgroundColor={BG} />
+        <ScrollView contentContainerStyle={styles.welcomeScroll}>
+          <View style={styles.welcomeGlow} />
+          <Brand />
+          <View style={styles.heroArt}>
+            <Image source={LOGO} style={styles.heroLogo} resizeMode="contain" />
+            <View style={styles.orbitLine} />
+          </View>
+          <Text style={styles.welcomeTitle}>Your Ultimate{"\n"}Technology Marketplace</Text>
+          <Text style={styles.welcomeCopy}>Gaming PCs • PC Components • Laptops{"\n"}Mobiles • Accessories</Text>
+          <View style={styles.welcomeActions}>
+            <PrimaryButton title="Sign In" onPress={() => goAuth("login")} />
+            <Pressable onPress={() => goAuth("register")} style={styles.outlineButton}><Text style={styles.outlineText}>Create Account</Text></Pressable>
+          </View>
+          <Text style={styles.footerHint}>Build. Power. Create.</Text>
+        </ScrollView>
+      </SafeAreaView>
+    );
+  }
+
+  if (screen === "login") {
+    return (
+      <SafeAreaView style={styles.safe}>
+        <StatusBar barStyle="light-content" backgroundColor={BG} />
+        <AuthShell onBack={() => setScreen("welcome")}>
+          <Text style={styles.heading}>Welcome Back!</Text>
+          <Text style={styles.subheading}>Sign in to continue your journey</Text>
+          <Field label="Email Address" value={login.email} onChangeText={v => setLogin(p => ({ ...p, email: v }))} placeholder="you@example.com" keyboardType="email-address" autoCapitalize="none" />
+          <Field label="Password" value={login.password} onChangeText={v => setLogin(p => ({ ...p, password: v }))} placeholder="Enter your password" secureTextEntry={!showPassword} right={<Pressable onPress={() => setShowPassword(v => !v)} style={styles.inputAction}><Text style={styles.inputActionText}>{showPassword ? "Hide" : "Show"}</Text></Pressable>} />
+          {error ? <Text style={styles.errorText}>{error}</Text> : null}
+          <PrimaryButton title="Sign In" onPress={handleLogin} loading={busy} />
+          <Text style={styles.switchText}>New to VISIONFORGE? <Text style={styles.linkText} onPress={() => goAuth("register")}>Create an account</Text></Text>
+        </AuthShell>
+      </SafeAreaView>
+    );
+  }
+
+  if (screen === "register") {
+    return (
+      <SafeAreaView style={styles.safe}>
+        <StatusBar barStyle="light-content" backgroundColor={BG} />
+        <AuthShell onBack={() => setScreen("welcome")}>
+          <Text style={styles.heading}>Create Account</Text>
+          <Text style={styles.subheading}>Join VISIONFORGE today</Text>
+          <Field label="First Name" value={form.firstName} onChangeText={v => setForm(p => ({ ...p, firstName: v }))} placeholder="Your first name" autoCapitalize="words" />
+          <Field label="Last Name" value={form.surname} onChangeText={v => setForm(p => ({ ...p, surname: v }))} placeholder="Your last name" autoCapitalize="words" />
+          <Field label="Email Address" value={form.email} onChangeText={v => setForm(p => ({ ...p, email: v }))} placeholder="you@example.com" keyboardType="email-address" />
+          <Field label="Password" value={form.password} onChangeText={v => setForm(p => ({ ...p, password: v }))} placeholder="At least 8 characters" secureTextEntry={!showPassword} right={<Pressable onPress={() => setShowPassword(v => !v)} style={styles.inputAction}><Text style={styles.inputActionText}>{showPassword ? "Hide" : "Show"}</Text></Pressable>} />
+          <Field label="Confirm Password" value={form.confirmPassword} onChangeText={v => setForm(p => ({ ...p, confirmPassword: v }))} placeholder="Re-enter password" secureTextEntry={!showConfirm} right={<Pressable onPress={() => setShowConfirm(v => !v)} style={styles.inputAction}><Text style={styles.inputActionText}>{showConfirm ? "Hide" : "Show"}</Text></Pressable>} />
+          {error ? <Text style={styles.errorText}>{error}</Text> : null}
+          <PrimaryButton title="Create Account" onPress={handleRegister} loading={busy} />
+          <Text style={styles.switchText}>Already have an account? <Text style={styles.linkText} onPress={() => goAuth("login")}>Sign In</Text></Text>
+        </AuthShell>
+      </SafeAreaView>
+    );
+  }
+
+  if (screen === "otp") {
+    return (
+      <SafeAreaView style={styles.safe}>
+        <StatusBar barStyle="light-content" backgroundColor={BG} />
+        <AuthShell onBack={() => setScreen("register")}>
+          <View style={styles.otpIcon}><Text style={styles.otpIconText}>✉</Text></View>
+          <Text style={styles.heading}>Verify Your Email</Text>
+          <Text style={styles.subheading}>Enter the 6-digit code sent to{"\n"}{form.email}</Text>
+          <Field label="6-digit verification code" value={otp} onChangeText={v => setOtp(v.replace(/\D/g, "").slice(0, 6))} placeholder="123456" keyboardType="number-pad" maxLength={6} />
+          {notice ? <Text style={styles.noticeText}>{notice}</Text> : null}
+          {error ? <Text style={styles.errorText}>{error}</Text> : null}
+          <PrimaryButton title="Verify OTP" onPress={handleVerify} loading={busy} disabled={otp.length !== 6} />
+          <Pressable disabled={cooldown > 0 || busy} onPress={handleResend} style={styles.resendButton}><Text style={[styles.linkText, cooldown > 0 && styles.mutedText]}>{cooldown > 0 ? `Resend OTP (${cooldown}s)` : "Resend OTP"}</Text></Pressable>
+          <Text style={styles.otpHelp}>Didn't receive the code? Check your spam folder.</Text>
+        </AuthShell>
+      </SafeAreaView>
+    );
+  }
+
+  const firstName = user?.firstName || "there";
+  const displayed = products.slice(0, 10);
   return (
     <SafeAreaView style={styles.safe}>
-      <StatusBar
-        barStyle="light-content"
-        backgroundColor="#0f1115"
-        translucent={false}
-      />
-      <View style={styles.container}>
-        <WebView
-          key={reloadKey}
-          ref={webViewRef}
-          source={{ uri: WEBSITE_URL }}
-          style={styles.webview}
-          containerStyle={styles.webviewContainer}
-          javaScriptEnabled
-          domStorageEnabled
-          sharedCookiesEnabled
-          thirdPartyCookiesEnabled
-          setSupportMultipleWindows={false}
-          startInLoadingState
-          pullToRefreshEnabled
-          allowsBackForwardNavigationGestures
-          onLoadStart={() => {
-            setLoading(true);
-            setLoadError(false);
-          }}
-          onLoadEnd={() => setLoading(false)}
-          onNavigationStateChange={(navigationState) => {
-            canGoBackRef.current = navigationState.canGoBack;
-          }}
-          onError={() => {
-            setLoading(false);
-            setLoadError(true);
-          }}
-          onHttpError={(event) => {
-            if (event.nativeEvent.statusCode >= 500) {
-              setLoading(false);
-              setLoadError(true);
-            }
-          }}
-          onRenderProcessGone={() => {
-            setLoading(false);
-            setLoadError(true);
-          }}
-          onContentProcessDidTerminate={() => {
-            setLoading(false);
-            setLoadError(true);
-          }}
-          renderLoading={() => (
-            <View style={styles.loading}>
-              <ActivityIndicator size="large" color="#9b6cff" />
-              <Text style={styles.loadingText}>Loading VISIONFORGE…</Text>
+      <StatusBar barStyle="light-content" backgroundColor={BG} />
+      <View style={styles.homeHeader}>
+        <View style={styles.headerBrand}><Image source={LOGO} style={styles.headerLogo} resizeMode="contain" /><View><Text style={styles.headerTitle}>VISION<Text style={styles.brandAccent}>FORGE</Text></Text><Text style={styles.headerSub}>Build. Power. Create.</Text></View></View>
+        <Pressable onPress={logout} style={styles.profileButton}><Text style={styles.profileInitial}>{firstName.slice(0,1).toUpperCase()}</Text></Pressable>
+      </View>
+      <ScrollView contentContainerStyle={styles.homeContent} keyboardShouldPersistTaps="handled">
+        <Text style={styles.greeting}>Hello, {firstName} 👋</Text>
+        <Text style={styles.homeTitle}>Find your next upgrade.</Text>
+        <View style={styles.searchShell}><Text style={styles.searchGlyph}>⌕</Text><TextInput value={search} onChangeText={setSearch} placeholder="Search PCs, laptops, components..." placeholderTextColor="#85849c" style={styles.searchInput} /></View>
+        <View style={styles.promoCard}>
+          <View style={styles.promoText}><Text style={styles.promoEyebrow}>WELCOME TO VISIONFORGE</Text><Text style={styles.promoTitle}>Power up your setup.</Text><Text style={styles.promoCopy}>Discover tech built for the way you play, work and create.</Text></View>
+          <Image source={LOGO} style={styles.promoLogo} resizeMode="contain" />
+        </View>
+        <Text style={styles.sectionTitle}>Explore Categories</Text>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.categoryRow}>
+          {["All", ...CATEGORIES].map(item => <Pressable key={item} onPress={() => setCategory(item)} style={[styles.categoryChip, category === item && styles.categoryChipActive]}><Text style={[styles.categoryText, category === item && styles.categoryTextActive]}>{item}</Text></Pressable>)}
+        </ScrollView>
+        <View style={styles.sectionHeader}><Text style={styles.sectionTitle}>Recommended for you</Text><Text style={styles.resultCount}>{products.length} items</Text></View>
+        <View style={styles.productGrid}>
+          {displayed.map((item, index) => (
+            <View key={String(item.id ?? index)} style={styles.productCard}>
+              {item.images?.[0] ? <Image source={{ uri: item.images[0] }} style={styles.productImage} resizeMode="contain" /> : <View style={styles.productImageFallback}><Text style={styles.productFallbackText}>VF</Text></View>}
+              <Text numberOfLines={2} style={styles.productName}>{item.name}</Text>
+              <Text style={styles.productPrice}>₹{Number(item.price || 0).toLocaleString("en-IN")}</Text>
+              <Text style={styles.productCategory}>{item.category || "Technology"}</Text>
             </View>
-          )}
-        />
-        {loading && !loadError ? (
-          <View pointerEvents="none" style={styles.loadingOverlay}>
-            <ActivityIndicator size="large" color="#9b6cff" />
-          </View>
-        ) : null}
-        {loadError ? (
-          <View style={styles.errorScreen}>
-            <Text style={styles.brand}>VISIONFORGE</Text>
-            <Text style={styles.errorTitle}>Unable to load the store</Text>
-            <Text style={styles.errorMessage}>
-              Check your internet connection and try again.
-            </Text>
-            <Pressable accessibilityRole="button" onPress={retry} style={styles.retryButton}>
-              <Text style={styles.retryText}>Try Again</Text>
-            </Pressable>
-          </View>
-        ) : null}
+          ))}
+        </View>
+        <Text style={styles.endNote}>More products and features are coming to the VISIONFORGE mobile experience.</Text>
+      </ScrollView>
+      <View style={styles.bottomNav}>
+        {["Home", "Products", "PC Builder", "Account"].map(item => <Pressable key={item} onPress={() => { setTab(item); if (item === "Account") logout(); else if (item === "Products") setCategory("All"); else if (item === "PC Builder") setNotice("PC Builder is coming to the native app."); }} style={styles.navItem}><Text style={[styles.navGlyph, tab === item && styles.navActive]}>{item === "Home" ? "⌂" : item === "Products" ? "▦" : item === "PC Builder" ? "⚙" : "◉"}</Text><Text style={[styles.navLabel, tab === item && styles.navActive]}>{item}</Text></Pressable>)}
       </View>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  safe: {
-    flex: 1,
-    backgroundColor: "#0f1115",
-  },
-  container: {
-    flex: 1,
-    backgroundColor: "#0f1115",
-  },
-  webviewContainer: {
-    flex: 1,
-    backgroundColor: "#0f1115",
-  },
-  webview: {
-    flex: 1,
-    backgroundColor: "#0f1115",
-  },
-  loading: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "#0f1115",
-  },
-  loadingOverlay: {
-    ...StyleSheet.absoluteFillObject,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "#0f1115",
-  },
-  loadingText: {
-    color: "#f5f3ff",
-    marginTop: 12,
-    fontSize: 14,
-  },
-  errorScreen: {
-    ...StyleSheet.absoluteFillObject,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: 28,
-    backgroundColor: "#0f1115",
-  },
-  brand: {
-    color: "#a77aff",
-    fontSize: 25,
-    fontWeight: "900",
-    letterSpacing: 1.5,
-    marginBottom: 22,
-  },
-  errorTitle: {
-    color: "#ffffff",
-    fontSize: 20,
-    fontWeight: "800",
-    textAlign: "center",
-  },
-  errorMessage: {
-    color: "#c2bfd0",
-    fontSize: 14,
-    lineHeight: 21,
-    textAlign: "center",
-    marginTop: 10,
-  },
-  retryButton: {
-    minHeight: 48,
-    minWidth: 140,
-    paddingHorizontal: 24,
-    borderRadius: 24,
-    backgroundColor: "#7438db",
-    alignItems: "center",
-    justifyContent: "center",
-    marginTop: 24,
-  },
-  retryText: {
-    color: "#ffffff",
-    fontWeight: "800",
-    fontSize: 15,
-  },
+  flex: { flex: 1 }, safe: { flex: 1, backgroundColor: BG }, welcomeScroll: { flexGrow: 1, alignItems: "center", paddingHorizontal: 25, paddingTop: 26, paddingBottom: 26, backgroundColor: BG },
+  welcomeGlow: { position: "absolute", width: 320, height: 320, borderRadius: 160, backgroundColor: "#27105c", opacity: 0.35, top: 150, alignSelf: "center" },
+  brand: { alignItems: "center", marginBottom: 20 }, brandIcon: { width: 118, height: 100, marginBottom: 2 }, brandIconSmall: { width: 58, height: 50 }, brandName: { color: "#fff", fontSize: 27, fontWeight: "900", letterSpacing: 1 }, brandNameSmall: { color: "#fff", fontSize: 18, fontWeight: "900" }, brandAccent: { color: "#a76aff" }, tagline: { color: "#c8c3dc", fontSize: 12, letterSpacing: 2, marginTop: 6 },
+  heroArt: { height: 215, width: "100%", alignItems: "center", justifyContent: "center", marginTop: 4, marginBottom: 14 }, heroLogo: { width: 210, height: 190 }, orbitLine: { position: "absolute", width: 240, height: 240, borderWidth: 1, borderColor: "#6425c8", borderRadius: 120, opacity: 0.3 },
+  welcomeTitle: { color: "#fff", fontSize: 25, lineHeight: 33, fontWeight: "900", textAlign: "center", marginTop: 5 }, welcomeCopy: { color: "#b9b6cb", fontSize: 13, lineHeight: 21, textAlign: "center", marginTop: 13 }, welcomeActions: { width: "100%", marginTop: 28, gap: 12 }, footerHint: { color: "#8d88a5", fontSize: 12, marginTop: 25, letterSpacing: 1 },
+  authScroll: { flexGrow: 1, paddingHorizontal: 25, paddingTop: 14, paddingBottom: 32 }, backButton: { minHeight: 44, justifyContent: "center", marginBottom: 4 }, backText: { color: "#c7b0ff", fontSize: 16 }, heading: { color: "#fff", fontSize: 27, fontWeight: "800", marginTop: 15 }, subheading: { color: "#b8b5ca", fontSize: 14, lineHeight: 21, marginTop: 6, marginBottom: 20 },
+  fieldWrap: { marginBottom: 14 }, label: { color: "#ded9f0", fontSize: 13, fontWeight: "600", marginBottom: 7 }, inputShell: { minHeight: 54, flexDirection: "row", alignItems: "center", backgroundColor: PANEL, borderColor: "#38315f", borderWidth: 1, borderRadius: 14, paddingHorizontal: 15 }, input: { flex: 1, color: "#fff", fontSize: 15, minHeight: 52, paddingVertical: 10 }, inputAction: { minWidth: 48, minHeight: 44, alignItems: "center", justifyContent: "center" }, inputActionText: { color: "#b58aff", fontWeight: "700" },
+  primaryButton: { minHeight: 54, borderRadius: 16, backgroundColor: "#7628ed", alignItems: "center", justifyContent: "center", marginTop: 12, paddingHorizontal: 18 }, primaryButtonText: { color: "#fff", fontSize: 16, fontWeight: "800" }, disabledButton: { opacity: 0.55 }, pressed: { opacity: 0.85 }, outlineButton: { minHeight: 54, borderRadius: 16, borderWidth: 1, borderColor: "#8a50eb", alignItems: "center", justifyContent: "center" }, outlineText: { color: "#d8c5ff", fontSize: 15, fontWeight: "700" },
+  errorText: { color: "#ff858f", fontSize: 13, lineHeight: 19, marginTop: 3 }, noticeText: { color: "#b9a0ff", fontSize: 13, lineHeight: 19, marginBottom: 8 }, switchText: { color: "#aaa6bd", textAlign: "center", marginTop: 23, fontSize: 13 }, linkText: { color: "#b58aff", fontWeight: "800" }, otpIcon: { width: 78, height: 78, borderRadius: 24, backgroundColor: "#24134b", borderWidth: 1, borderColor: "#7042c4", alignItems: "center", justifyContent: "center", alignSelf: "center", marginTop: 18 }, otpIconText: { color: "#c8a8ff", fontSize: 38 }, resendButton: { minHeight: 48, alignItems: "center", justifyContent: "center", marginTop: 8 }, mutedText: { color: "#6f6880" }, otpHelp: { color: "#918ba5", textAlign: "center", fontSize: 12, marginTop: 28 },
+  homeHeader: { minHeight: 72, paddingHorizontal: 17, flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderBottomColor: "#25213c", borderBottomWidth: 1 }, headerBrand: { flexDirection: "row", alignItems: "center", gap: 9 }, headerLogo: { width: 47, height: 47 }, headerTitle: { color: "#fff", fontSize: 17, fontWeight: "900" }, headerSub: { color: "#aaa5bd", fontSize: 10, marginTop: 1 }, profileButton: { width: 42, height: 42, borderRadius: 21, backgroundColor: "#49218b", alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: "#9560ec" }, profileInitial: { color: "#fff", fontSize: 17, fontWeight: "800" },
+  homeContent: { padding: 17, paddingBottom: 28 }, greeting: { color: "#b7a0e9", fontSize: 13, fontWeight: "700", marginTop: 4 }, homeTitle: { color: "#fff", fontSize: 25, fontWeight: "900", marginTop: 4, marginBottom: 16 }, searchShell: { height: 50, flexDirection: "row", alignItems: "center", backgroundColor: PANEL, borderColor: "#373052", borderWidth: 1, borderRadius: 14, paddingHorizontal: 13 }, searchGlyph: { color: "#b58aff", fontSize: 26, marginRight: 8 }, searchInput: { flex: 1, color: "#fff", fontSize: 13 }, promoCard: { minHeight: 155, backgroundColor: "#211044", borderColor: "#6a35b8", borderWidth: 1, borderRadius: 20, marginTop: 17, padding: 16, flexDirection: "row", overflow: "hidden", alignItems: "center" }, promoText: { flex: 1, zIndex: 1 }, promoEyebrow: { color: "#c8a5ff", fontSize: 9, fontWeight: "800", letterSpacing: 1 }, promoTitle: { color: "#fff", fontSize: 20, fontWeight: "900", marginTop: 8 }, promoCopy: { color: "#d1c7e7", fontSize: 11, lineHeight: 16, marginTop: 6 }, promoLogo: { width: 100, height: 100, marginLeft: -8 }, sectionTitle: { color: "#fff", fontSize: 17, fontWeight: "800", marginTop: 23, marginBottom: 12 }, categoryRow: { gap: 8, paddingBottom: 2 }, categoryChip: { paddingHorizontal: 14, minHeight: 39, borderRadius: 20, borderWidth: 1, borderColor: "#39334f", justifyContent: "center", backgroundColor: "#111225" }, categoryChipActive: { backgroundColor: "#5423a2", borderColor: "#9b6aff" }, categoryText: { color: "#bcb8cc", fontSize: 12, fontWeight: "600" }, categoryTextActive: { color: "#fff" }, sectionHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" }, resultCount: { color: "#8e88a5", fontSize: 11 },
+  productGrid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", gap: 10 }, productCard: { width: "48%", minHeight: 205, backgroundColor: "#121326", borderColor: "#2d2945", borderWidth: 1, borderRadius: 15, padding: 10 }, productImage: { width: "100%", height: 105, backgroundColor: "#0b0c19", borderRadius: 10 }, productImageFallback: { width: "100%", height: 105, borderRadius: 10, backgroundColor: "#20103f", alignItems: "center", justifyContent: "center" }, productFallbackText: { color: "#b58aff", fontSize: 30, fontWeight: "900" }, productName: { color: "#f4f1ff", fontSize: 12, lineHeight: 17, fontWeight: "700", marginTop: 9, minHeight: 34 }, productPrice: { color: "#c49bff", fontSize: 14, fontWeight: "900", marginTop: 5 }, productCategory: { color: "#8d89a2", fontSize: 10, marginTop: 3 }, endNote: { color: "#77738b", textAlign: "center", fontSize: 11, lineHeight: 17, marginTop: 23 },
+  bottomNav: { minHeight: 63, flexDirection: "row", backgroundColor: "#101123", borderTopColor: "#2b2442", borderTopWidth: 1, justifyContent: "space-around", alignItems: "center", paddingBottom: Platform.OS === "android" ? 2 : 0 }, navItem: { minWidth: 65, minHeight: 52, alignItems: "center", justifyContent: "center" }, navGlyph: { color: "#858099", fontSize: 19 }, navLabel: { color: "#858099", fontSize: 9, marginTop: 2 }, navActive: { color: "#b88aff" },
 });

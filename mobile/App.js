@@ -108,6 +108,8 @@ export default function App() {
   const [inventory, setInventory] = useState({});
   const [inventoryLoading, setInventoryLoading] = useState(false);
 
+  const [restoringSession, setRestoringSession] = useState(true);
+
   useEffect(() => {
     let active = true;
     (async () => {
@@ -116,14 +118,41 @@ export default function App() {
           SecureStore.getItemAsync("vf-token"),
           SecureStore.getItemAsync("vf-user"),
         ]);
-        if (active && savedToken && savedUser) {
+        if (!active) return;
+        if (!savedToken || !savedUser) return;
+
+        let parsedUser;
+        try {
+          parsedUser = JSON.parse(savedUser);
+        } catch {
+          parsedUser = null;
+        }
+
+        const response = await fetch(`${API}/api/auth/me`, {
+          method: "GET",
+          headers: { Authorization: `Bearer ${savedToken}` },
+        });
+        const data = await response.json().catch(() => ({}));
+
+        if (!active) return;
+        if (response.ok && data.user) {
+          await SecureStore.setItemAsync("vf-user", JSON.stringify(data.user));
           setToken(savedToken);
-          setUser(JSON.parse(savedUser));
+          setUser(data.user);
           setScreen("home");
+        } else if (response.status === 401 || response.status === 403) {
+          await Promise.all([
+            SecureStore.deleteItemAsync("vf-token"),
+            SecureStore.deleteItemAsync("vf-user"),
+          ]);
+          setNotice("Your previous session has expired. Please sign in again.");
+        } else {
+          setNotice("We couldn't verify your saved session. Please sign in when you're online.");
         }
       } catch {
-        await SecureStore.deleteItemAsync("vf-token").catch(() => {});
-        await SecureStore.deleteItemAsync("vf-user").catch(() => {});
+        if (active) setNotice("We couldn't connect to verify your saved session. Please sign in when you're online.");
+      } finally {
+        if (active) setRestoringSession(false);
       }
     })();
     return () => { active = false; };
@@ -267,6 +296,19 @@ export default function App() {
 
   function goAuth(next) { setError(""); setNotice(""); setScreen(next); }
 
+  if (restoringSession) {
+    return (
+      <SafeAreaView style={styles.safe}>
+        <StatusBar barStyle="light-content" backgroundColor={BG} />
+        <View style={styles.accountPanel}>
+          <Brand />
+          <ActivityIndicator color="#b58aff" size="large" />
+          <Text style={styles.subheading}>Checking your saved session…</Text>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
   if (screen === "welcome") {
     return (
       <SafeAreaView style={styles.safe}>
@@ -280,6 +322,7 @@ export default function App() {
           </View>
           <Text style={styles.welcomeTitle}>Your Ultimate{"\n"}Technology Marketplace</Text>
           <Text style={styles.welcomeCopy}>Gaming PCs • PC Components • Laptops{"\n"}Mobiles • Accessories</Text>
+          {notice ? <Text style={styles.noticeText}>{notice}</Text> : null}
           <View style={styles.welcomeActions}>
             <PrimaryButton title="Sign In" onPress={() => goAuth("login")} />
             <Pressable onPress={() => goAuth("register")} style={styles.outlineButton}><Text style={styles.outlineText}>Create Account</Text></Pressable>

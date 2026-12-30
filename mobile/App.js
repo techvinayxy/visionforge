@@ -107,6 +107,7 @@ export default function App() {
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [inventory, setInventory] = useState({});
   const [inventoryLoading, setInventoryLoading] = useState(false);
+  const [categoryImageErrors, setCategoryImageErrors] = useState({});
 
   const [restoringSession, setRestoringSession] = useState(true);
 
@@ -399,8 +400,8 @@ export default function App() {
           </Pressable>
           <Text style={styles.headerTitle}>Product Details</Text>
         </View>
-        <ScrollView contentContainerStyle={styles.homeContent}>
-          {selectedProduct.images?.[0] ? <Image source={{ uri: selectedProduct.images[0] }} style={{ width: "100%", height: 250, backgroundColor: PANEL, borderRadius: 18 }} resizeMode="contain" /> : null}
+        <ScrollView contentContainerStyle={styles.detailContent}>
+          {selectedProduct.images?.[0] ? <Image source={{ uri: selectedProduct.images[0] }} style={styles.detailImage} resizeMode="contain" /> : <View style={styles.detailImageFallback}><Text style={styles.productFallbackText}>VISIONFORGE</Text></View>}
           <Text style={styles.heading}>{selectedProduct.name}</Text>
           <Text style={styles.productPrice}>₹{Number(selectedProduct.price || 0).toLocaleString("en-IN")}</Text>
           <Text style={styles.productCategory}>{selectedProduct.category || "Technology"}</Text>
@@ -411,10 +412,25 @@ export default function App() {
           <Text style={styles.endNote}>Availability and seller details are subject to confirmation from the live marketplace.</Text>
         </ScrollView>
         <View style={styles.bottomNav}>
-          <Pressable onPress={() => { setScreen("home"); setSelectedProduct(null); }} style={styles.navItem}><Text style={styles.navGlyph}>⌂</Text><Text style={styles.navLabel}>Home</Text></Pressable>
-          <Pressable onPress={() => setTab("Products")} style={styles.navItem}><Text style={styles.navGlyph}>▦</Text><Text style={styles.navLabel}>Products</Text></Pressable>
-          <Pressable onPress={() => { setScreen("builder"); setSelectedProduct(null); }} style={styles.navItem}><Text style={styles.navGlyph}>⚙</Text><Text style={styles.navLabel}>PC Builder</Text></Pressable>
-          <Pressable onPress={() => { setScreen("home"); setTab("Account"); setSelectedProduct(null); }} style={styles.navItem}><Text style={styles.navGlyph}>◉</Text><Text style={styles.navLabel}>Account</Text></Pressable>
+          {[
+            { label: "Home", glyph: "⌂" },
+            { label: "Categories", glyph: "▦" },
+            { label: "PC Builder", glyph: "▣" },
+            { label: "Cart", glyph: "🛒" },
+            { label: "Account", glyph: "♙" },
+          ].map(item => (
+            <Pressable key={item.label} onPress={() => {
+              setSelectedProduct(null);
+              if (item.label === "Home") { setScreen("home"); setTab("Home"); setCategory("All"); }
+              else if (item.label === "Categories") { setScreen("home"); setTab("Products"); setCategory("All"); }
+              else if (item.label === "PC Builder") setScreen("builder");
+              else if (item.label === "Account") { setScreen("home"); setTab("Account"); }
+              else setNotice("Cart is not connected to checkout yet.");
+            }} style={styles.navItem}>
+              <Text style={[styles.navGlyph, item.label === "Home" && styles.navActive]}>{item.glyph}</Text>
+              <Text style={styles.navLabel}>{item.label}</Text>
+            </Pressable>
+          ))}
         </View>
       </SafeAreaView>
     );
@@ -494,7 +510,14 @@ export default function App() {
             return (
               <Pressable key={item.name} accessibilityRole="button" onPress={() => { setCategory(item.name); setTab("Products"); }} style={styles.categoryTile}>
                 <View style={styles.categoryImageFrame}>
-                  {product?.images?.[0] ? <Image source={{ uri: product.images[0] }} style={styles.categoryImage} resizeMode="contain" /> : <Text style={styles.categoryFallback}>VF</Text>}
+                  {product?.images?.[0] && !categoryImageErrors[item.name] ? (
+                <Image
+                  source={{ uri: product.images[0] }}
+                  style={styles.categoryImage}
+                  resizeMode="contain"
+                  onError={() => setCategoryImageErrors(current => ({ ...current, [item.name]: true }))}
+                />
+              ) : <Text style={styles.categoryFallback}>{item.name === "Laptops" ? "LAP" : item.name === "Mobiles" ? "MOB" : item.name === "Accessories" ? "VF" : "PC"}</Text>}
                 </View>
                 <Text style={styles.categoryTileLabel}>{item.name === "Gaming PCs" ? "Gaming PCs" : item.name === "PC Components" ? "PC Components" : item.name}</Text>
               </Pressable>
@@ -572,9 +595,9 @@ const styles = StyleSheet.create({
   errorText: { color: "#ff858f", fontSize: 13, lineHeight: 19, marginTop: 3 }, noticeText: { color: "#b9a0ff", fontSize: 13, lineHeight: 19, marginBottom: 8 }, switchText: { color: "#aaa6bd", textAlign: "center", marginTop: 23, fontSize: 13 }, linkText: { color: "#b58aff", fontWeight: "800" }, otpIcon: { width: 78, height: 78, borderRadius: 24, backgroundColor: "#24134b", borderWidth: 1, borderColor: "#7042c4", alignItems: "center", justifyContent: "center", alignSelf: "center", marginTop: 18 }, otpIconText: { color: "#c8a8ff", fontSize: 38 }, resendButton: { minHeight: 48, alignItems: "center", justifyContent: "center", marginTop: 8 }, mutedText: { color: "#6f6880" }, otpHelp: { color: "#918ba5", textAlign: "center", fontSize: 12, marginTop: 28 },
   accountPanel: { flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 28 }, profileLarge: { width: 86, height: 86, borderRadius: 43, backgroundColor: "#49218b", borderWidth: 1, borderColor: "#9560ec", alignItems: "center", justifyContent: "center", marginBottom: 16 }, profileLargeText: { color: "#fff", fontSize: 34, fontWeight: "900" }, accountName: { color: "#fff", fontSize: 22, fontWeight: "800", marginTop: 4 }, accountEmail: { color: "#aaa5bd", fontSize: 13, marginTop: 6, marginBottom: 22 },
   homeHeader: { minHeight: 66, paddingHorizontal: 2, flexDirection: "row", alignItems: "center", justifyContent: "space-between" }, headerBrand: { flexDirection: "row", alignItems: "center", gap: 8 }, headerLogo: { width: 48, height: 48 }, headerTitle: { color: "#fff", fontSize: 19, fontWeight: "900", letterSpacing: 0.4 }, headerSub: { color: "#c5bfd8", fontSize: 10, marginTop: 1, letterSpacing: 0.5 }, profileButton: { width: 42, height: 42, borderRadius: 21, backgroundColor: "#49218b", alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: "#9560ec" }, profileInitial: { color: "#fff", fontSize: 17, fontWeight: "800" },
-  homeContent: { paddingHorizontal: 17, paddingTop: 8, paddingBottom: 20 }, greeting: { color: "#b7a0e9", fontSize: 13, fontWeight: "700", marginTop: 4 }, homeTitle: { color: "#fff", fontSize: 25, fontWeight: "900", marginTop: 4, marginBottom: 16 }, searchShell: { height: 52, flexDirection: "row", alignItems: "center", backgroundColor: "#f0eff8", borderColor: "#8c76bd", borderWidth: 1, borderRadius: 28, paddingHorizontal: 15, marginTop: 14 }, searchGlyph: { color: "#17152a", fontSize: 29, marginRight: 8 }, searchInput: { flex: 1, color: "#17152a", fontSize: 13 }, promoCard: { minHeight: 155, backgroundColor: "#211044", borderColor: "#6a35b8", borderWidth: 1, borderRadius: 20, marginTop: 17, padding: 16, flexDirection: "row", overflow: "hidden", alignItems: "center" }, promoText: { flex: 1, zIndex: 1 }, promoEyebrow: { color: "#c8a5ff", fontSize: 9, fontWeight: "800", letterSpacing: 1 }, promoTitle: { color: "#fff", fontSize: 20, fontWeight: "900", marginTop: 8 }, promoCopy: { color: "#d1c7e7", fontSize: 11, lineHeight: 16, marginTop: 6 }, promoLogo: { width: 100, height: 100, marginLeft: -8 }, sectionTitle: { color: "#fff", fontSize: 17, fontWeight: "800", marginTop: 23, marginBottom: 12 }, categoryRow: { gap: 8, paddingBottom: 2 }, categoryChip: { paddingHorizontal: 14, minHeight: 39, borderRadius: 20, borderWidth: 1, borderColor: "#39334f", justifyContent: "center", backgroundColor: "#111225" }, categoryChipActive: { backgroundColor: "#5423a2", borderColor: "#9b6aff" }, categoryText: { color: "#bcb8cc", fontSize: 12, fontWeight: "600" }, categoryTextActive: { color: "#fff" }, sectionHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 22, marginBottom: 12 }, resultCount: { color: "#8e88a5", fontSize: 11 },
+  homeContent: { paddingHorizontal: 17, paddingTop: 8, paddingBottom: 112 }, detailContent: { paddingHorizontal: 17, paddingTop: 8, paddingBottom: 112 }, detailImage: { width: "100%", height: 250, backgroundColor: PANEL, borderRadius: 18, marginBottom: 8 }, detailImageFallback: { width: "100%", height: 220, backgroundColor: PANEL, borderRadius: 18, alignItems: "center", justifyContent: "center", marginBottom: 8 }, greeting: { color: "#b7a0e9", fontSize: 13, fontWeight: "700", marginTop: 4 }, homeTitle: { color: "#fff", fontSize: 25, fontWeight: "900", marginTop: 4, marginBottom: 16 }, searchShell: { height: 52, flexDirection: "row", alignItems: "center", backgroundColor: "#f0eff8", borderColor: "#8c76bd", borderWidth: 1, borderRadius: 28, paddingHorizontal: 15, marginTop: 14 }, searchGlyph: { color: "#17152a", fontSize: 29, marginRight: 8 }, searchInput: { flex: 1, color: "#17152a", fontSize: 13 }, promoCard: { minHeight: 155, backgroundColor: "#211044", borderColor: "#6a35b8", borderWidth: 1, borderRadius: 20, marginTop: 17, padding: 16, flexDirection: "row", overflow: "hidden", alignItems: "center" }, promoText: { flex: 1, zIndex: 1 }, promoEyebrow: { color: "#c8a5ff", fontSize: 9, fontWeight: "800", letterSpacing: 1 }, promoTitle: { color: "#fff", fontSize: 20, fontWeight: "900", marginTop: 8 }, promoCopy: { color: "#d1c7e7", fontSize: 11, lineHeight: 16, marginTop: 6 }, promoLogo: { width: 100, height: 100, marginLeft: -8 }, sectionTitle: { color: "#fff", fontSize: 17, fontWeight: "800", marginTop: 23, marginBottom: 12 }, categoryRow: { gap: 8, paddingBottom: 2 }, categoryChip: { paddingHorizontal: 14, minHeight: 39, borderRadius: 20, borderWidth: 1, borderColor: "#39334f", justifyContent: "center", backgroundColor: "#111225" }, categoryChipActive: { backgroundColor: "#5423a2", borderColor: "#9b6aff" }, categoryText: { color: "#bcb8cc", fontSize: 12, fontWeight: "600" }, categoryTextActive: { color: "#fff" }, sectionHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 22, marginBottom: 12 }, resultCount: { color: "#8e88a5", fontSize: 11 },
   productGrid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 12 }, productCard: { width: "48.5%", minHeight: 250, backgroundColor: "#191a39", borderColor: "#40336a", borderWidth: 1, borderRadius: 16, padding: 9, overflow: "hidden" }, productImage: { width: "100%", height: 118, backgroundColor: "#111225", borderRadius: 10 }, productImageFallback: { width: "100%", height: 105, borderRadius: 10, backgroundColor: "#20103f", alignItems: "center", justifyContent: "center" }, productFallbackText: { color: "#b58aff", fontSize: 30, fontWeight: "900" }, productName: { color: "#f4f1ff", fontSize: 12, lineHeight: 17, fontWeight: "700", marginTop: 9, minHeight: 34 }, productPrice: { color: "#c49bff", fontSize: 14, fontWeight: "900", marginTop: 5 }, productCategory: { color: "#8d89a2", fontSize: 10, marginTop: 3 }, endNote: { color: "#77738b", textAlign: "center", fontSize: 11, lineHeight: 17, marginTop: 23 },
-  bottomNav: { minHeight: 70, flexDirection: "row", backgroundColor: "#101123", borderTopColor: "#39305f", borderTopWidth: 1, borderRadius: 24, marginHorizontal: 9, marginBottom: 5, justifyContent: "space-around", alignItems: "center", paddingBottom: Platform.OS === "android" ? 2 : 0 }, navItem: { minWidth: 65, minHeight: 52, alignItems: "center", justifyContent: "center" }, navGlyph: { color: "#858099", fontSize: 19 }, navLabel: { color: "#858099", fontSize: 9, marginTop: 2 }, navActive: { color: "#b88aff" },
+  bottomNav: { minHeight: 70, flexDirection: "row", backgroundColor: "#101123", borderTopColor: "#39305f", borderTopWidth: 1, borderRadius: 20, marginHorizontal: 7, marginBottom: 2, justifyContent: "space-around", alignItems: "center", paddingBottom: Platform.OS === "android" ? 2 : 0 }, navItem: { flex: 1, minWidth: 0, minHeight: 52, alignItems: "center", justifyContent: "center" }, navGlyph: { color: "#858099", fontSize: 19 }, navLabel: { color: "#858099", fontSize: 9, marginTop: 2 }, navActive: { color: "#b88aff" },
   headerActions: { flexDirection: "row", alignItems: "center", gap: 14 },
   headerAction: { width: 34, height: 42, alignItems: "center", justifyContent: "center" },
   actionGlyph: { color: "#fff", fontSize: 24 },

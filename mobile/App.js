@@ -11,7 +11,7 @@ import {
 } from "react-native";
 import { WebView } from "react-native-webview";
 
-const WEBSITE_URL = "https://visionforge-lemon.vercel.app";
+const WEBSITE_URL = "https://visionforge-lemon.vercel.app/?vfapp=1";
 
 export default function App() {
   const webViewRef = useRef(null);

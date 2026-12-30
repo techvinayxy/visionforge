@@ -3,7 +3,7 @@ name: Build VISIONFORGE Android APK
 on:
   workflow_dispatch:
   push:
-    branches: [feat/native-android-app, feat/visionforge-auth-design]
+    branches: [feat/native-android-app, feat/visionforge-auth-design, feat/native-auth-mobile-ui]
     paths:
       - 'mobile/**'
       - 'shared/catalogue.mjs'

@@ -1,6 +1,7 @@
-import { useLayoutEffect } from "react";
+import { useEffect, useLayoutEffect } from "react";
 import { Routes, Route, useLocation, Navigate } from "react-router-dom";
 import { useAuth } from "./context/AuthContext";
+import { useNavigate } from "react-router-dom";
 
 import Navbar from "./components/common/Navbar";
 import Footer from "./components/common/Footer";
@@ -36,7 +37,20 @@ function RequireCustomerLogin({ children }) {
 
 function App() {
   const location = useLocation();
+  const navigate = useNavigate();
+  const { isAuthenticated } = useAuth();
+  const isAppEntry = new URLSearchParams(location.search).get("vfapp") === "1";
+
+  useEffect(() => {
+    if (!isAppEntry) return;
+    if (isAuthenticated) {
+      if (location.pathname !== "/") navigate("/", { replace: true });
+    } else if (location.pathname !== "/login") {
+      navigate("/login", { replace: true });
+    }
+  }, [isAppEntry, isAuthenticated, location.pathname, navigate]);
   const isAssistantPage = location.pathname === "/ai-assistant" || location.pathname === "/ai-assistant/";
+  const isCustomerAuthPage = ["/login", "/register"].includes(location.pathname);
 
   // Reset scroll on route changes so navigation (including post-registration)
   // starts at the top instead of retaining the previous page's scroll position.
@@ -51,7 +65,7 @@ function App() {
 
   return (
     <>
-      <Navbar />
+      {!isCustomerAuthPage && <Navbar />}
 
       <Routes>
         <Route path="/" element={<Home />} />
@@ -74,8 +88,8 @@ function App() {
         <Route path="*" element={<NotFound />} />
       </Routes>
 
-      {!isAssistantPage && <AIAssistantHover />}
-      <Footer />
+      {!isAssistantPage && !isCustomerAuthPage && <AIAssistantHover />}
+      {!isCustomerAuthPage && <Footer />}
     </>
   );
 }

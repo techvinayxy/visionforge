@@ -217,7 +217,7 @@ function Register() {
         <div className="auth-form-panel">
           <div className="auth-form-inner">
             <div className="auth-brand auth-brand--mobile">
-              VISION<span>FORGE</span>
+              <img src="/Logo.png" alt="VISIONFORGE" />
             </div>
 
             <p className="auth-eyebrow">

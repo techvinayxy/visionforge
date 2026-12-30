@@ -805,3 +805,151 @@
   .seller-product-thumb { flex-basis: 52px; width: 52px; height: 52px; }
   .seller-product-row-actions { margin-left: 0; }
 }
+
+
+/* VISIONFORGE mobile authentication — compact full-screen purple UI */
+@media (max-width: 600px) {
+  .auth-page {
+    min-height: 100dvh;
+    min-height: 100vh;
+    padding: max(18px, env(safe-area-inset-top)) 18px max(22px, env(safe-area-inset-bottom));
+    align-items: center;
+    background:
+      radial-gradient(ellipse at 50% 4%, rgba(105, 56, 255, .24), transparent 42%),
+      radial-gradient(ellipse at 100% 75%, rgba(105, 56, 255, .10), transparent 38%),
+      #070914 !important;
+  }
+  .auth-shell, .auth-shell--register, .auth-shell--login {
+    display: block;
+    width: 100%;
+    max-width: 430px;
+    min-height: 0;
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    animation: none;
+  }
+  .auth-visual-panel { display: none; }
+  .auth-form-panel {
+    display: block;
+    min-width: 0;
+    padding: 0;
+    background: transparent;
+  }
+  .auth-form-inner {
+    width: 100%;
+    max-width: none;
+    animation: none;
+  }
+  .auth-brand--mobile {
+    display: block;
+    margin: 0 0 42px;
+    color: #fff;
+    font-size: 24px;
+    font-weight: 900;
+    letter-spacing: 1.2px;
+    text-align: center;
+  }
+  .auth-brand--mobile img {
+    display: block;
+    width: min(190px, 64vw);
+    max-height: 66px;
+    object-fit: contain;
+    margin: 0 auto;
+  }
+  .auth-brand--mobile::before { display: none; }
+  .auth-brand--mobile::before {
+    content: "VF";
+    display: grid;
+    width: 64px;
+    height: 54px;
+    margin: 0 auto 12px;
+    place-items: center;
+    color: #fff;
+    font-size: 30px;
+    font-weight: 950;
+    letter-spacing: -3px;
+    background: linear-gradient(145deg, #a34cff, #5722d8);
+    clip-path: polygon(0 0, 100% 0, 74% 100%, 48% 62%, 22% 100%);
+    filter: drop-shadow(0 0 18px rgba(129, 64, 255, .55));
+  }
+  .auth-brand--mobile span { color: #a77aff; }
+  .auth-eyebrow {
+    margin-bottom: 8px;
+    color: #b18aff;
+    font-size: 10px;
+    letter-spacing: 2px;
+  }
+  .auth-form-inner h1 {
+    margin-bottom: 8px;
+    color: #fff;
+    font-size: 29px;
+    letter-spacing: -.7px;
+  }
+  .auth-subtitle {
+    margin-bottom: 25px;
+    color: #c0bdd0;
+    font-size: 13px;
+    line-height: 1.55;
+  }
+  .auth-form { gap: 14px; }
+  .auth-field {
+    gap: 7px;
+    color: #e9e5f5;
+    font-size: 12px;
+  }
+  .auth-field input {
+    min-height: 52px;
+    padding: 14px 16px;
+    color: #fff;
+    background: linear-gradient(120deg, rgba(26, 22, 54, .96), rgba(17, 17, 39, .96));
+    border: 1px solid rgba(153, 103, 255, .52);
+    border-radius: 13px;
+    font-size: 14px;
+  }
+  .auth-field input:focus {
+    border-color: #a56bff;
+    box-shadow: 0 0 0 3px rgba(133, 70, 255, .16), 0 0 18px rgba(133, 70, 255, .12);
+  }
+  .auth-password-wrap input { padding-right: 66px; }
+  .auth-password-toggle {
+    min-width: 44px;
+    min-height: 44px;
+    right: 5px;
+    color: #c09aff;
+  }
+  .auth-submit {
+    min-height: 52px;
+    margin-top: 5px;
+    border: 0;
+    border-radius: 14px;
+    background: linear-gradient(100deg, #792bff, #a044ff) !important;
+    box-shadow: 0 8px 24px rgba(124, 49, 255, .30);
+    font-size: 15px;
+    font-weight: 800;
+  }
+  .auth-switch {
+    margin-top: 23px;
+    color: #c2bfd0;
+    font-size: 13px;
+  }
+  .auth-switch a { color: #bd8bff; }
+  .auth-terms { margin-top: 18px; color: #88839d; }
+  .auth-otp-boxes { gap: 6px; }
+  .auth-otp-box {
+    min-height: 49px;
+    border-radius: 11px;
+    background: #121128;
+    border-color: rgba(153, 103, 255, .55);
+  }
+  .auth-back { min-height: 44px; }
+  .auth-field-row { grid-template-columns: 1fr; }
+}
+@media (max-height: 740px) and (max-width: 600px) {
+  .auth-page { align-items: flex-start; }
+  .auth-brand--mobile { margin-bottom: 24px; }
+  .auth-form-inner h1 { font-size: 26px; }
+  .auth-subtitle { margin-bottom: 18px; }
+}

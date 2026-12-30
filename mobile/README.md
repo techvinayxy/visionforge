@@ -1,18 +1,31 @@
 # VISIONFORGE Mobile App
 
-A separate Expo / React Native application for Android and iOS. It reuses the shared VISIONFORGE product catalogue and the existing production API; it does not modify the website, backend, or database schema.
+Native Expo / React Native Android and iOS application. The mobile app uses dedicated native screens and does not render the website inside a WebView.
+
+## Implemented in this branch
+
+- Native welcome, sign-in, registration and email OTP screens.
+- Session token and profile stored with Expo SecureStore.
+- Native marketplace home, category filtering and product-detail view.
+- Public live inventory snapshot from the existing API; missing inventory records are shown as unavailable rather than inheriting catalogue stock.
+- Android hardware-back handling for the current screen flow.
+
+## Known limitations
+
+- Product descriptions and base catalogue information currently come from the shared catalogue module, not a dedicated public product API.
+- PC Builder is a placeholder and is not yet implemented.
+- Cart, wishlist, checkout, order history, seller functions and push notifications are not implemented in the native app.
+- Session restoration currently uses locally stored session data; server-side token validation and expiry handling remain to be completed.
+- Device-level testing is still required. A successful APK build is not proof that all flows work.
 
 ## Android APK test build
 
-A GitHub Actions workflow builds a debug APK whenever this branch is updated, or when manually started:
-
 1. Open the repository's **Actions** tab.
 2. Select **Build VISIONFORGE Android APK**.
-3. Select **Run workflow** (or wait for the branch push build).
-4. Open the completed run and download the `visionforge-android-apk` artifact.
-5. Extract the ZIP and install `app-debug.apk` on an Android phone. Android may ask you to allow installation from that source.
+3. Open the completed run and download the `visionforge-android-apk` artifact.
+4. Extract the ZIP and install `app-release.apk` on an Android phone.
 
-The APK is a test build, not a Play Store release. No signing key or paid build service is required for this debug APK.
+The APK is a test build, not a Play Store release. No production deployment or merge is performed from this branch.
 
 ## Local development
 
@@ -21,5 +34,3 @@ cd mobile
 npm install
 npx expo start
 ```
-
-The catalogue is imported from `../shared/catalogue.mjs`; live stock and approved seller listings are read from `https://visionforge-api.vercel.app`.

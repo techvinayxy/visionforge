@@ -37,6 +37,7 @@ function RequireCustomerLogin({ children }) {
 function App() {
   const location = useLocation();
   const isAssistantPage = location.pathname === "/ai-assistant" || location.pathname === "/ai-assistant/";
+  const isCustomerAuthPage = ["/login", "/register"].includes(location.pathname);
 
   // Reset scroll on route changes so navigation (including post-registration)
   // starts at the top instead of retaining the previous page's scroll position.
@@ -51,7 +52,7 @@ function App() {
 
   return (
     <>
-      <Navbar />
+      {!isCustomerAuthPage && <Navbar />}
 
       <Routes>
         <Route path="/" element={<Home />} />
@@ -74,8 +75,8 @@ function App() {
         <Route path="*" element={<NotFound />} />
       </Routes>
 
-      {!isAssistantPage && <AIAssistantHover />}
-      <Footer />
+      {!isAssistantPage && !isCustomerAuthPage && <AIAssistantHover />}
+      {!isCustomerAuthPage && <Footer />}
     </>
   );
 }

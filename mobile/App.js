@@ -105,6 +105,8 @@ export default function App() {
   const [category, setCategory] = useState("All");
   const [tab, setTab] = useState("Home");
   const [selectedProduct, setSelectedProduct] = useState(null);
+  const [inventory, setInventory] = useState({});
+  const [inventoryLoading, setInventoryLoading] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -138,6 +140,29 @@ export default function App() {
     });
     return () => subscription.remove();
   }, [screen, tab]);
+
+  useEffect(() => {
+    if (screen !== "home") return undefined;
+    let active = true;
+    setInventoryLoading(true);
+    fetch(`${API}/api/inventory`)
+      .then(async response => {
+        if (!response.ok) throw new Error("Inventory unavailable");
+        return response.json();
+      })
+      .then(data => {
+        if (!active) return;
+        const next = {};
+        (Array.isArray(data.inventory) ? data.inventory : []).forEach(item => {
+          const id = Number(item.productId);
+          if (Number.isInteger(id) && id > 0 && Number.isSafeInteger(Number(item.stock))) next[id] = Number(item.stock);
+        });
+        setInventory(next);
+      })
+      .catch(() => { if (active) setInventory({}); })
+      .finally(() => { if (active) setInventoryLoading(false); });
+    return () => { active = false; };
+  }, [screen]);
 
   useEffect(() => {
     if (cooldown <= 0) return undefined;
@@ -336,6 +361,7 @@ export default function App() {
           <Text style={styles.heading}>{selectedProduct.name}</Text>
           <Text style={styles.productPrice}>₹{Number(selectedProduct.price || 0).toLocaleString("en-IN")}</Text>
           <Text style={styles.productCategory}>{selectedProduct.category || "Technology"}</Text>
+          <Text style={styles.productCategory}>{inventory[selectedProduct.id] === undefined ? "Stock availability unavailable" : inventory[selectedProduct.id] > 0 ? `In stock: ${inventory[selectedProduct.id]}` : "Currently out of stock"}</Text>
           <Text style={styles.sectionTitle}>About this product</Text>
           <Text style={styles.promoCopy}>{selectedProduct.description || "Product description is not available."}</Text>
           {selectedProduct.specifications ? <><Text style={styles.sectionTitle}>Specifications</Text>{Object.entries(selectedProduct.specifications).map(([key, value]) => <Text key={key} style={styles.promoCopy}>{key}: {String(value)}</Text>)}</> : null}
@@ -404,7 +430,7 @@ export default function App() {
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.categoryRow}>
           {["All", ...CATEGORIES].map(item => <Pressable key={item} onPress={() => setCategory(item)} style={[styles.categoryChip, category === item && styles.categoryChipActive]}><Text style={[styles.categoryText, category === item && styles.categoryTextActive]}>{item}</Text></Pressable>)}
         </ScrollView>
-        <View style={styles.sectionHeader}><Text style={styles.sectionTitle}>Recommended for you</Text><Text style={styles.resultCount}>{products.length} items</Text></View>
+        <View style={styles.sectionHeader}><Text style={styles.sectionTitle}>Recommended for you</Text><Text style={styles.resultCount}>{inventoryLoading ? "Updating stock…" : `${products.length} items`}</Text></View>
         <View style={styles.productGrid}>
           {displayed.length === 0 ? <Text style={styles.endNote}>No products found. Try another search or category.</Text> : displayed.map((item, index) => (
             <Pressable accessibilityRole="button" key={String(item.id ?? index)} onPress={() => { setSelectedProduct(item); setScreen("detail"); }} style={styles.productCard}>
@@ -412,6 +438,7 @@ export default function App() {
               <Text numberOfLines={2} style={styles.productName}>{item.name}</Text>
               <Text style={styles.productPrice}>₹{Number(item.price || 0).toLocaleString("en-IN")}</Text>
               <Text style={styles.productCategory}>{item.category || "Technology"}</Text>
+              <Text style={styles.productCategory}>{inventory[item.id] === undefined ? "Stock: unavailable" : inventory[item.id] > 0 ? `In stock: ${inventory[item.id]}` : "Out of stock"}</Text>
               <Text style={styles.productCategory}>View details ›</Text>
             </Pressable>
           ))}

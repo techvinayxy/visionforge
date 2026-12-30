@@ -562,4 +562,38 @@ router.post("/login", async (req, res) => {
   }
 });
 
+// Validate a previously issued mobile/web bearer token before restoring a session.
+router.get("/me", async (req, res) => {
+  const authorization = req.headers.authorization || "";
+  const match = authorization.match(/^Bearer\s+(.+)$/i);
+  if (!match) {
+    return res.status(401).json({ message: "Authentication required." });
+  }
+
+  try {
+    if (!process.env.JWT_SECRET) {
+      return res.status(503).json({ message: "Authentication is temporarily unavailable." });
+    }
+
+    const payload = jwt.verify(match[1], process.env.JWT_SECRET);
+    if (!payload.sub || !/^[a-f\d]{24}$/i.test(String(payload.sub))) {
+      return res.status(401).json({ message: "Session is invalid. Please sign in again." });
+    }
+
+    const user = await User.findById(payload.sub);
+    if (!user || user.isEmailVerified !== true) {
+      return res.status(401).json({ message: "Session is no longer valid. Please sign in again." });
+    }
+
+    return res.json({ user: publicUser(user) });
+  } catch (error) {
+    if (error.name === "TokenExpiredError" || error.name === "JsonWebTokenError" || error.name === "NotBeforeError") {
+      return res.status(401).json({ message: "Session expired. Please sign in again." });
+    }
+
+    console.error("Session validation failed:", error.message);
+    return res.status(503).json({ message: "Unable to validate your session right now." });
+  }
+});
+
 module.exports = router;

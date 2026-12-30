@@ -852,6 +852,14 @@
     letter-spacing: 1.2px;
     text-align: center;
   }
+  .auth-brand--mobile img {
+    display: block;
+    width: min(190px, 64vw);
+    max-height: 66px;
+    object-fit: contain;
+    margin: 0 auto;
+  }
+  .auth-brand--mobile::before { display: none; }
   .auth-brand--mobile::before {
     content: "VF";
     display: grid;

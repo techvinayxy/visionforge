@@ -7,6 +7,7 @@ on:
     paths:
       - 'mobile/**'
       - 'shared/catalogue.mjs'
+      - 'server/routes/auth.js'
       - '.github/workflows/build-android-apk.yml'
 
 jobs:
@@ -26,6 +27,8 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - name: Check backend auth route syntax
+        run: node --check server/routes/auth.js
       - name: Install mobile dependencies
         working-directory: mobile
         run: npm install

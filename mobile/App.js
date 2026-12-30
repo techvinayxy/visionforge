@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import {
-  ActivityIndicator, Image, KeyboardAvoidingView, Platform, Pressable,
+  ActivityIndicator, BackHandler, Image, KeyboardAvoidingView, Platform, Pressable,
   SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, TextInput, View
 } from "react-native";
 import * as SecureStore from "expo-secure-store";
@@ -104,6 +104,7 @@ export default function App() {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All");
   const [tab, setTab] = useState("Home");
+  const [selectedProduct, setSelectedProduct] = useState(null);
 
   useEffect(() => {
     let active = true;
@@ -127,6 +128,18 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    const subscription = BackHandler.addEventListener("hardwareBackPress", () => {
+      if (screen === "detail") { setScreen("home"); setSelectedProduct(null); return true; }
+      if (screen === "builder") { setScreen("home"); setTab("Home"); return true; }
+      if (screen === "login" || screen === "register") { setScreen("welcome"); return true; }
+      if (screen === "otp") { setScreen("register"); return true; }
+      if (tab === "Account" || tab === "Products") { setTab("Home"); return true; }
+      return false;
+    });
+    return () => subscription.remove();
+  }, [screen, tab]);
+
+  useEffect(() => {
     if (cooldown <= 0) return undefined;
     const timer = setTimeout(() => setCooldown(value => Math.max(0, value - 1)), 1000);
     return () => clearTimeout(timer);
@@ -136,7 +149,9 @@ export default function App() {
     const list = Array.isArray(catalogue) ? catalogue : [];
     const term = search.trim().toLowerCase();
     return list.filter(item => {
-      const matchesCategory = category === "All" || item.category === category;
+      const componentCategories = ["Processors", "Graphics Cards", "Motherboards", "Memory", "Storage", "Power Supplies", "Cases", "Cooling", "PC Components"];
+      const normalizedCategory = componentCategories.includes(item.category) ? "PC Components" : item.category;
+      const matchesCategory = category === "All" || normalizedCategory === category;
       const matchesSearch = !term || String(item.name || "").toLowerCase().includes(term);
       return matchesCategory && matchesSearch;
     }).slice(0, 30);
@@ -306,6 +321,36 @@ export default function App() {
     );
   }
 
+  if (screen === "detail" && selectedProduct) {
+    return (
+      <SafeAreaView style={styles.safe}>
+        <StatusBar barStyle="light-content" backgroundColor={BG} />
+        <View style={styles.homeHeader}>
+          <Pressable accessibilityRole="button" onPress={() => { setScreen("home"); setSelectedProduct(null); }} style={styles.backButton}>
+            <Text style={styles.backText}>‹  Back</Text>
+          </Pressable>
+          <Text style={styles.headerTitle}>Product Details</Text>
+        </View>
+        <ScrollView contentContainerStyle={styles.homeContent}>
+          {selectedProduct.images?.[0] ? <Image source={{ uri: selectedProduct.images[0] }} style={{ width: "100%", height: 250, backgroundColor: PANEL, borderRadius: 18 }} resizeMode="contain" /> : null}
+          <Text style={styles.heading}>{selectedProduct.name}</Text>
+          <Text style={styles.productPrice}>₹{Number(selectedProduct.price || 0).toLocaleString("en-IN")}</Text>
+          <Text style={styles.productCategory}>{selectedProduct.category || "Technology"}</Text>
+          <Text style={styles.sectionTitle}>About this product</Text>
+          <Text style={styles.promoCopy}>{selectedProduct.description || "Product description is not available."}</Text>
+          {selectedProduct.specifications ? <><Text style={styles.sectionTitle}>Specifications</Text>{Object.entries(selectedProduct.specifications).map(([key, value]) => <Text key={key} style={styles.promoCopy}>{key}: {String(value)}</Text>)}</> : null}
+          <Text style={styles.endNote}>Availability and seller details are subject to confirmation from the live marketplace.</Text>
+        </ScrollView>
+        <View style={styles.bottomNav}>
+          <Pressable onPress={() => { setScreen("home"); setSelectedProduct(null); }} style={styles.navItem}><Text style={styles.navGlyph}>⌂</Text><Text style={styles.navLabel}>Home</Text></Pressable>
+          <Pressable onPress={() => setTab("Products")} style={styles.navItem}><Text style={styles.navGlyph}>▦</Text><Text style={styles.navLabel}>Products</Text></Pressable>
+          <Pressable onPress={() => { setScreen("builder"); setSelectedProduct(null); }} style={styles.navItem}><Text style={styles.navGlyph}>⚙</Text><Text style={styles.navLabel}>PC Builder</Text></Pressable>
+          <Pressable onPress={() => { setScreen("home"); setTab("Account"); setSelectedProduct(null); }} style={styles.navItem}><Text style={styles.navGlyph}>◉</Text><Text style={styles.navLabel}>Account</Text></Pressable>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
   const firstName = user?.firstName || "there";
   if (tab === "Account") {
     return (
@@ -345,7 +390,7 @@ export default function App() {
       <StatusBar barStyle="light-content" backgroundColor={BG} />
       <View style={styles.homeHeader}>
         <View style={styles.headerBrand}><Image source={LOGO} style={styles.headerLogo} resizeMode="contain" /><View><Text style={styles.headerTitle}>VISION<Text style={styles.brandAccent}>FORGE</Text></Text><Text style={styles.headerSub}>Build. Power. Create.</Text></View></View>
-        <Pressable onPress={logout} style={styles.profileButton}><Text style={styles.profileInitial}>{firstName.slice(0,1).toUpperCase()}</Text></Pressable>
+        <Pressable accessibilityRole="button" accessibilityLabel="Open account" onPress={() => setTab("Account")} style={styles.profileButton}><Text style={styles.profileInitial}>{firstName.slice(0,1).toUpperCase()}</Text></Pressable>
       </View>
       <ScrollView contentContainerStyle={styles.homeContent} keyboardShouldPersistTaps="handled">
         <Text style={styles.greeting}>Hello, {firstName} 👋</Text>
@@ -361,13 +406,14 @@ export default function App() {
         </ScrollView>
         <View style={styles.sectionHeader}><Text style={styles.sectionTitle}>Recommended for you</Text><Text style={styles.resultCount}>{products.length} items</Text></View>
         <View style={styles.productGrid}>
-          {displayed.map((item, index) => (
-            <View key={String(item.id ?? index)} style={styles.productCard}>
+          {displayed.length === 0 ? <Text style={styles.endNote}>No products found. Try another search or category.</Text> : displayed.map((item, index) => (
+            <Pressable accessibilityRole="button" key={String(item.id ?? index)} onPress={() => { setSelectedProduct(item); setScreen("detail"); }} style={styles.productCard}>
               {item.images?.[0] ? <Image source={{ uri: item.images[0] }} style={styles.productImage} resizeMode="contain" /> : <View style={styles.productImageFallback}><Text style={styles.productFallbackText}>VF</Text></View>}
               <Text numberOfLines={2} style={styles.productName}>{item.name}</Text>
               <Text style={styles.productPrice}>₹{Number(item.price || 0).toLocaleString("en-IN")}</Text>
               <Text style={styles.productCategory}>{item.category || "Technology"}</Text>
-            </View>
+              <Text style={styles.productCategory}>View details ›</Text>
+            </Pressable>
           ))}
         </View>
         <Text style={styles.endNote}>More products and features are coming to the VISIONFORGE mobile experience.</Text>
